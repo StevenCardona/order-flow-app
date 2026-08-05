@@ -1,0 +1,32 @@
+@baseUrl = http://localhost:3000
+@token = paste-your-jwt-here
+@roleId = paste-role-uuid-here
+
+### List active roles
+GET {{baseUrl}}/api/v1/roles
+Authorization: Bearer {{token}}
+
+### Get role by id
+GET {{baseUrl}}/api/v1/roles/{{roleId}}
+Authorization: Bearer {{token}}
+
+### Create role
+POST {{baseUrl}}/api/v1/roles
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "supervisor",
+  "description": "Can manage orders and clients"
+}
+
+### Update role
+PATCH {{baseUrl}}/api/v1/roles/{{roleId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "supervisor",
+  "description": "Can manage orders, clients and reports",
+  "isActive": true
+}

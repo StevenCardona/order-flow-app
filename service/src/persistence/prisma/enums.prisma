@@ -1,0 +1,27 @@
+enum OrderStatus {
+  pending
+  processing
+  shipped
+  delivered
+  cancelled
+
+  @@map("order_status")
+}
+
+enum PaymentMethod {
+  cash
+  bank_transfer
+  card
+  other
+
+  @@map("payment_method")
+}
+
+enum ClientGender {
+  male
+  female
+  other
+  prefer_not_to_say
+
+  @@map("client_gender")
+}

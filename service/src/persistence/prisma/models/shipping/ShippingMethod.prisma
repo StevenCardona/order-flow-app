@@ -1,0 +1,22 @@
+model ShippingMethod {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name             String   @db.VarChar(100)
+  description      String?  @db.Text
+  estimatedTime    String?  @map("estimated_time") @db.VarChar(100)
+  price            Decimal  @default(0) @db.Decimal(12, 2)
+  shippingCompany  String?  @map("shipping_company") @db.VarChar(100)
+  notes            String?  @db.Text
+  isActive         Boolean  @default(true) @map("is_active")
+
+  createdBy String    @map("created_by") @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  updatedAt DateTime? @map("updated_at") @db.Timestamptz(6)
+
+  createdByUser User  @relation("ShippingMethodCreatedBy", fields: [createdBy], references: [id])
+  updatedByUser User? @relation("ShippingMethodUpdatedBy", fields: [updatedBy], references: [id])
+  orders        Order[]
+
+  @@index([isActive], map: "idx_shipping_methods_is_active")
+  @@map("shipping_methods")
+}

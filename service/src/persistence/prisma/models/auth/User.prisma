@@ -1,0 +1,48 @@
+model User {
+  id           String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  username     String  @unique @db.VarChar(50)
+  email        String  @unique @db.VarChar(255)
+  passwordHash String  @map("password_hash") @db.VarChar(255)
+  document     String  @unique @db.VarChar(50)
+  fullName     String  @map("full_name") @db.VarChar(150)
+  cellphone    String? @db.VarChar(20)
+
+  roleId         String  @map("role_id") @db.Uuid
+  isSystemUser   Boolean @default(false) @map("is_system_user")
+  isActive       Boolean @default(true) @map("is_active")
+
+  createdBy String?   @map("created_by") @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  updatedAt DateTime? @map("updated_at") @db.Timestamptz(6)
+
+  role          Role  @relation(fields: [roleId], references: [id])
+  createdByUser User? @relation("UserCreatedBy", fields: [createdBy], references: [id])
+  createdUsers  User[] @relation("UserCreatedBy")
+  updatedByUser User? @relation("UserUpdatedBy", fields: [updatedBy], references: [id])
+  updatedUsers  User[] @relation("UserUpdatedBy")
+
+  rolesCreated Role[] @relation("RoleCreatedBy")
+  rolesUpdated Role[] @relation("RoleUpdatedBy")
+
+  clientsCreated Client[] @relation("ClientCreatedBy")
+  clientsUpdated Client[] @relation("ClientUpdatedBy")
+
+  categoriesCreated Category[] @relation("CategoryCreatedBy")
+  categoriesUpdated Category[] @relation("CategoryUpdatedBy")
+
+  productsCreated Product[] @relation("ProductCreatedBy")
+  productsUpdated Product[] @relation("ProductUpdatedBy")
+
+  shippingMethodsCreated ShippingMethod[] @relation("ShippingMethodCreatedBy")
+  shippingMethodsUpdated ShippingMethod[] @relation("ShippingMethodUpdatedBy")
+
+  ordersCreated Order[] @relation("OrderCreatedBy")
+  ordersUpdated Order[] @relation("OrderUpdatedBy")
+
+  orderItemsCreated OrderItem[] @relation("OrderItemCreatedBy")
+  orderItemsUpdated OrderItem[] @relation("OrderItemUpdatedBy")
+
+  @@index([roleId], map: "idx_users_role_id")
+  @@map("users")
+}

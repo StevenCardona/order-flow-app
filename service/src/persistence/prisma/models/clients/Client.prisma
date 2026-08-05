@@ -1,0 +1,25 @@
+model Client {
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  fullName       String        @map("full_name") @db.VarChar(150)
+  document       String?       @unique @db.VarChar(50)
+  cellphone      String?       @db.VarChar(20)
+  gender         ClientGender?
+  email          String?       @db.VarChar(255)
+  city           String?       @db.VarChar(100)
+  howMeetUs      String?       @map("how_meet_us") @db.VarChar(100)
+  isActive       Boolean       @default(true) @map("is_active")
+  canRemarketing Boolean       @default(true) @map("can_remarketing")
+
+  createdBy String    @map("created_by") @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  updatedAt DateTime? @map("updated_at") @db.Timestamptz(6)
+
+  createdByUser User  @relation("ClientCreatedBy", fields: [createdBy], references: [id])
+  updatedByUser User? @relation("ClientUpdatedBy", fields: [updatedBy], references: [id])
+  orders        Order[]
+
+  @@index([email], map: "idx_clients_email")
+  @@index([cellphone], map: "idx_clients_cellphone")
+  @@map("clients")
+}

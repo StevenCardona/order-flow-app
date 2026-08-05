@@ -1,0 +1,20 @@
+model Category {
+  id          String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String  @unique @db.VarChar(100)
+  description String? @db.Text
+  color       String? @db.VarChar(20)
+  icon        String? @db.VarChar(100)
+  isActive    Boolean @default(true) @map("is_active")
+  imageUrl    String? @map("image_url") @db.Text
+
+  createdBy String    @map("created_by") @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  updatedAt DateTime? @map("updated_at") @db.Timestamptz(6)
+
+  createdByUser User  @relation("CategoryCreatedBy", fields: [createdBy], references: [id])
+  updatedByUser User? @relation("CategoryUpdatedBy", fields: [updatedBy], references: [id])
+  products      Product[]
+
+  @@map("categories")
+}

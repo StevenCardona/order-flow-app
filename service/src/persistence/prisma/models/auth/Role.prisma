@@ -1,0 +1,18 @@
+model Role {
+  id           String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name         String  @unique @db.VarChar(50)
+  description  String? @db.Text
+  isActive     Boolean @default(true) @map("is_active")
+  isSystemRole Boolean @default(false) @map("is_system_role")
+
+  createdBy String?   @map("created_by") @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  updatedAt DateTime? @map("updated_at") @db.Timestamptz(6)
+
+  users         User[]
+  createdByUser User?  @relation("RoleCreatedBy", fields: [createdBy], references: [id])
+  updatedByUser User?  @relation("RoleUpdatedBy", fields: [updatedBy], references: [id])
+
+  @@map("roles")
+}

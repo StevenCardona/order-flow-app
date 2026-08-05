@@ -1,6 +1,6 @@
 import http from 'http';
 import app from './app';
-import { PORT } from './infrastructure/config/env';
+import { PORT } from './infrastructure/config/env.config';
 import { checkDatabaseConnection } from './persistence/prisma/config/check-connection';
 
 async function bootstrap() {
