@@ -1,10 +1,21 @@
-@baseUrl = http://localhost:5500/api/v1/auth/login
+@baseUrl = http://localhost:3000/api/v1/auth/login
 
-### Login
+### Login ADMIN
 POST {{baseUrl}}
 Content-Type: application/json
 
 {
-  "email": "jdoe@example.com",
-  "password": "123456789"
+  "email": "stevencardona.2021@gmail.com",
+  "password": "webmaster"
+}
+
+
+
+### Login SELLER
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "email": "maria.gomez@orderflow.co",
+  "password": "vendedor123"
 }

@@ -1,3 +1,4 @@
+/** Order line item API response DTO. */
 export interface OrderItemResponseDTO {
   id: string;
   orderId: string;

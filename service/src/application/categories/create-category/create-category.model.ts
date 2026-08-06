@@ -1,3 +1,4 @@
+/** Payload from the HTTP request to create a category. */
 export interface CreateCategoryDTO {
   name: string;
   description?: string | null;

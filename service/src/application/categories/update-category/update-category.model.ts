@@ -1,3 +1,4 @@
+/** Partial update payload from the HTTP request for a category. */
 export interface UpdateCategoryDTO {
   name?: string;
   description?: string | null;

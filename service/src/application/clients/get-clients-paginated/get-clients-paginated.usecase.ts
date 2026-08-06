@@ -1,8 +1,8 @@
 import {
   normalizePagination,
-  toPaginateRepoParams,
-} from '@/infrastructure/types/paginate-request';
-import { buildPaginatedResult, IPaginatedResult } from '@/infrastructure/types/paginate-response';
+  toPaginationRepoParams,
+} from '@/infrastructure/types/pagination';
+import { buildPaginatedResult, PaginatedResult } from '@/infrastructure/types/pagination-result';
 import type { Prisma } from '@/persistence/prisma/generated/prisma/client';
 import { IClientRepository } from '@/persistence/types/interfaces/clients/iclient.repository';
 import { toClientResponse } from '../shared/client.mapper';
@@ -15,7 +15,13 @@ import {
 export class GetClientsPaginatedUseCase {
   constructor(private readonly repository: IClientRepository) {}
 
-  async execute(request: GetClientsPaginatedRequest): Promise<IPaginatedResult<ClientResponseDTO>> {
+  /**
+   * Returns a paginated, filtered, and sorted list of clients.
+   * @param request - Pagination, sort, search, and filter options from the API.
+   * @returns Paginated client response DTOs for the controller.
+   */
+  async execute(request: GetClientsPaginatedRequest): Promise<PaginatedResult<ClientResponseDTO>> {
+    // Normalize page, pageSize, and orderBy against the allowed whitelist.
     const pagination = normalizePagination(
       {
         ...request,
@@ -26,15 +32,19 @@ export class GetClientsPaginatedUseCase {
         defaultOrderBy: 'fullName',
       },
     );
+
+    // Build the Prisma where clause from filters and searchTerm.
     const where = this.buildWhere(request);
 
+    // Persist layer: fetch the page and total count.
     const { data, total } = await this.repository.getPaginated(
-      toPaginateRepoParams<Prisma.ClientWhereInput, Prisma.ClientOrderByWithRelationInput>(
+      toPaginationRepoParams<Prisma.ClientWhereInput, Prisma.ClientOrderByWithRelationInput>(
         pagination,
         where,
       ),
     );
 
+    // Map entities and wrap them in the paginated result envelope.
     return buildPaginatedResult(
       data.map(toClientResponse),
       total,
@@ -43,6 +53,11 @@ export class GetClientsPaginatedUseCase {
     );
   }
 
+  /**
+   * Builds an optional Prisma where clause from list filters and free-text search.
+   * @param request - Incoming paginated clients request.
+   * @returns Where input when any filter/search applies; otherwise undefined.
+   */
   private buildWhere(request: GetClientsPaginatedRequest): Prisma.ClientWhereInput | undefined {
     const filters = request.filters;
     const where: Prisma.ClientWhereInput = {};

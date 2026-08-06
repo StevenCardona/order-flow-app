@@ -4,7 +4,7 @@ import {
   DEFAULT_PAGE_SIZE,
   MAX_PAGE_SIZE,
   normalizePagination,
-} from './paginate-request';
+} from './pagination';
 
 describe('normalizePagination', () => {
   it('applies defaults when values are invalid', () => {

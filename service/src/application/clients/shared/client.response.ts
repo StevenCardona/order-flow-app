@@ -1,6 +1,7 @@
 import type { ClientGender } from '@/persistence/types/constants/client-gender';
 import type { OrderResponseDTO } from '@/application/orders/shared/order.response';
 
+/** Client shape returned to the controller / HTTP client. */
 export interface ClientResponseDTO {
   id: string;
   fullName: string;
@@ -20,6 +21,7 @@ export interface ClientResponseDTO {
   updatedAt: Date | null;
 }
 
+/** Client response extended with nested order DTOs. */
 export interface ClientWithOrdersResponseDTO extends ClientResponseDTO {
   orders: OrderResponseDTO[];
 }

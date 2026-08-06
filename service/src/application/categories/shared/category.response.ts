@@ -1,3 +1,4 @@
+/** Category shape returned to the controller / HTTP client. */
 export interface CategoryResponseDTO {
   id: string;
   name: string;

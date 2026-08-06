@@ -1,3 +1,4 @@
+/** Partial user update from the HTTP request. */
 export interface UpdateUserDTO {
   fullName?: string;
   cellphone?: string | null;

@@ -1,5 +1,5 @@
-import { INormalizedPagination, normalizePagination } from '@/infrastructure/types/paginate-request';
-import { buildPaginatedResult, IPaginatedResult } from '@/infrastructure/types/paginate-response';
+import { NormalizedPagination, normalizePagination } from '@/infrastructure/types/pagination';
+import { buildPaginatedResult, PaginatedResult } from '@/infrastructure/types/pagination-result';
 import type { Prisma } from '@/persistence/prisma/generated/prisma/client';
 import { IShippingMethodRepository } from '@/persistence/types/interfaces/shipping/ishipping-method.repository';
 import { toShippingMethodResponse } from '../shared/shipping-method.mapper';
@@ -12,9 +12,15 @@ import {
 export class GetShippingMethodsPaginatedUseCase {
   constructor(private readonly repository: IShippingMethodRepository) {}
 
+  /**
+   * Returns a paginated, filterable list of shipping methods.
+   * @param request - Pagination, search, and filter options
+   * @returns PaginatedResult of shipping method response DTOs
+   */
   async execute(
     request: GetShippingMethodsPaginatedRequest,
-  ): Promise<IPaginatedResult<ShippingMethodResponseDTO>> {
+  ): Promise<PaginatedResult<ShippingMethodResponseDTO>> {
+    // Normalize pagination params
     const pagination = normalizePagination(
       {
         ...request,
@@ -25,9 +31,11 @@ export class GetShippingMethodsPaginatedUseCase {
         defaultOrderBy: 'shippingCompany',
       },
     );
+    // Build where / orderBy
     const where = this.buildWhere(request);
     const orderBy = this.buildOrderBy(pagination);
 
+    // Persist query (paginated fetch)
     const { data, total } = await this.repository.getPaginated({
       skip: pagination.skip,
       take: pagination.take,
@@ -35,6 +43,7 @@ export class GetShippingMethodsPaginatedUseCase {
       where,
     });
 
+    // Map to PaginatedResult
     return buildPaginatedResult(
       data.map(toShippingMethodResponse),
       total,
@@ -43,6 +52,11 @@ export class GetShippingMethodsPaginatedUseCase {
     );
   }
 
+  /**
+   * Builds Prisma where from active/company filters and searchTerm.
+   * @param request - Paginated list request from the API.
+   * @returns Where clause, or undefined when no filters apply.
+   */
   private buildWhere(
     request: GetShippingMethodsPaginatedRequest,
   ): Prisma.ShippingMethodWhereInput | undefined {
@@ -70,8 +84,13 @@ export class GetShippingMethodsPaginatedUseCase {
     return Object.keys(where).length > 0 ? where : undefined;
   }
 
+  /**
+   * Maps normalized orderBy to a Prisma orderBy object.
+   * @param pagination - Normalized pagination values.
+   * @returns Prisma orderBy for the shipping-method query.
+   */
   private buildOrderBy(
-    pagination: INormalizedPagination,
+    pagination: NormalizedPagination,
   ): Prisma.ShippingMethodOrderByWithRelationInput {
     return {
       [pagination.orderBy]: pagination.order,

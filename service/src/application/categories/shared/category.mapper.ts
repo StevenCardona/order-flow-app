@@ -1,6 +1,11 @@
 import { CategoryWithAudit } from '@/persistence/repositories/categories/category/category.include';
 import { CategoryResponseDTO } from './category.response';
 
+/**
+ * Maps a category persistence entity (with audit users) to the API response DTO.
+ * @param category - Category row including createdBy/updatedBy user relations.
+ * @returns Category response with audit usernames resolved.
+ */
 export function toCategoryResponse(category: CategoryWithAudit): CategoryResponseDTO {
   return {
     id: category.id,

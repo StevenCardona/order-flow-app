@@ -8,11 +8,18 @@ import { CreateClientDTO } from './create-client.model';
 export class CreateClientUseCase {
   constructor(private readonly repository: IClientRepository) {}
 
+  /**
+   * Creates a client after validating gender and document uniqueness.
+   * @param data - Incoming create-client payload from the API.
+   * @returns Mapped client response DTO for the controller.
+   */
   async execute(data: CreateClientDTO): Promise<ClientResponseDTO> {
+    // Validate gender when provided.
     if (data.gender != null && !isValidGender(data.gender)) {
       throw new AppError('Género inválido.', 400, 'VALIDATION');
     }
 
+    // Normalize document and ensure it is unique when present.
     const document = data.document?.trim() || null;
     if (document) {
       const existing = await this.repository.getByDocument(document);
@@ -21,11 +28,13 @@ export class CreateClientUseCase {
       }
     }
 
+    // Persist the new client.
     const client = await this.repository.create({
       ...data,
       document,
     });
 
+    // Map the persisted entity to the API response DTO.
     return toClientResponse(client);
   }
 }

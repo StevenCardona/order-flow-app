@@ -1,6 +1,6 @@
 import { CreateClientDTO } from '@/application/clients/create-client/create-client.model';
 import { UpdateClientDTO } from '@/application/clients/update-client/update-client.model';
-import { IPaginateRepoParams } from '@/infrastructure/types/paginate-request';
+import { PaginationRepoParams } from '@/infrastructure/types/pagination';
 import { Prisma } from '@/persistence/prisma/generated/prisma/client';
 import {
   ClientWithInclude,
@@ -16,6 +16,6 @@ export interface IClientRepository {
   getByDocument(document: string): Promise<ClientWithInclude | null>;
   getAll(activeOnly?: boolean): Promise<ClientWithInclude[]>;
   getPaginated(
-    params: IPaginateRepoParams<Prisma.ClientWhereInput, Prisma.ClientOrderByWithRelationInput>,
+    params: PaginationRepoParams<Prisma.ClientWhereInput, Prisma.ClientOrderByWithRelationInput>,
   ): Promise<{ data: ClientWithInclude[]; total: number }>;
 }

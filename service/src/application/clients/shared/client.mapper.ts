@@ -5,6 +5,11 @@ import {
 } from '@/persistence/repositories/clients/client/client.include';
 import { ClientResponseDTO, ClientWithOrdersResponseDTO } from './client.response';
 
+/**
+ * Maps a client persistence entity (with audit users) to the API response DTO.
+ * @param client - Client row including createdBy/updatedBy user relations.
+ * @returns Client response with audit usernames resolved.
+ */
 export function toClientResponse(client: ClientWithInclude): ClientResponseDTO {
   return {
     id: client.id,
@@ -26,6 +31,11 @@ export function toClientResponse(client: ClientWithInclude): ClientResponseDTO {
   };
 }
 
+/**
+ * Maps a client with nested orders to the API response DTO.
+ * @param client - Client row including audit users and related orders.
+ * @returns Client response extended with nested order response DTOs (client→orders).
+ */
 export function toClientWithOrdersResponse(
   client: ClientWithOrdersInclude,
 ): ClientWithOrdersResponseDTO {

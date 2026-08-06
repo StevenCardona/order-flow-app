@@ -2,6 +2,10 @@ import type { OrderWithItemsInclude } from '@/persistence/repositories/orders/or
 import { toOrderItemResponse } from './order-item.mapper';
 import type { OrderResponseDTO } from './order.response';
 
+/**
+ * Maps an order entity to OrderResponseDTO, including nested order items
+ * via toOrderItemResponse. Converts Decimal money fields to string.
+ */
 export function toOrderResponse(order: OrderWithItemsInclude): OrderResponseDTO {
   return {
     id: order.id,

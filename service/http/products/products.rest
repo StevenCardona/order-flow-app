@@ -1,5 +1,5 @@
-@baseUrl = http://localhost:5500/api/v1/products
-@token = paste-your-jwt-here
+@baseUrl = http://localhost:3000/api/v1/products
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI5NTZmOGE1NS1kMjIyLTQ5YWEtOTI5ZC01MmQxMmNiY2NjNzciLCJlbWFpbCI6InN0ZXZlbmNhcmRvbmEuMjAyMUBnbWFpbC5jb20iLCJ1c2VybmFtZSI6InN0ZXZlbi5jYXJkb25hIiwicm9sZSI6ImFkbWluaXN0cmFkb3IiLCJpYXQiOjE3ODYwNDY5MDUsImV4cCI6MTc4NjIxOTcwNX0.jwaKRq0iAAkYwoigGEojEmiaqmDTfJY2CymdxRc-Rik
 @productId = paste-product-uuid-here
 @categoryId = paste-category-uuid-here
 

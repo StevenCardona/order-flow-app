@@ -1,3 +1,4 @@
+/** Shipping method API response DTO. */
 export interface ShippingMethodResponseDTO {
   id: string;
   name: string;

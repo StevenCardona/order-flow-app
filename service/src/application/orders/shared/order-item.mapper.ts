@@ -1,6 +1,10 @@
 import type { OrderItemWithAudit } from '@/persistence/repositories/orders/order/order.include';
 import type { OrderItemResponseDTO } from './order-item.response';
 
+/**
+ * Maps an order line item to OrderItemResponseDTO.
+ * Converts Decimal price fields to string and normalizes variants JSON.
+ */
 export function toOrderItemResponse(item: OrderItemWithAudit): OrderItemResponseDTO {
   const variants =
     item.variants && typeof item.variants === 'object' && !Array.isArray(item.variants)

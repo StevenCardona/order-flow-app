@@ -1,3 +1,4 @@
+/** Input DTO for updating a shipping method. */
 export interface UpdateShippingMethodDTO {
   name?: string;
   description?: string | null;

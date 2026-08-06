@@ -2,6 +2,7 @@ import type { OrderStatus } from '@/persistence/types/constants/order-status';
 import type { PaymentMethod } from '@/persistence/types/constants/payment-method';
 import type { OrderItemResponseDTO } from './order-item.response';
 
+/** Order API response DTO, including nested line items. */
 export interface OrderResponseDTO {
   id: string;
   orderNumber: string;

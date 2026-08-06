@@ -79,3 +79,5 @@ temp/
 
 /generated/prisma
 src/persistence/prisma/migrations/dev/
+
+auth.response.json

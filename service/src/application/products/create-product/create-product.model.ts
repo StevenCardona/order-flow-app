@@ -1,3 +1,4 @@
+/** Input DTO for creating a product. */
 export interface CreateProductDTO {
   categoryId: string;
   name: string;

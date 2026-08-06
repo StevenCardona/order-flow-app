@@ -1,6 +1,7 @@
-import { IPaginateRequest } from '@/infrastructure/types/paginate-request';
+import { PaginationRequest } from '@/infrastructure/types/pagination';
 import type { ClientGender } from '@/persistence/types/constants/client-gender';
 
+/** Optional filters applied when listing clients with pagination. */
 export interface ClientsListFilters {
   isActive?: boolean;
   canRemarketing?: boolean;
@@ -8,6 +9,7 @@ export interface ClientsListFilters {
   city?: string;
 }
 
+/** Whitelist of client fields allowed in orderBy for paginated lists. */
 export const CLIENTS_ALLOWED_ORDER_BY = [
   'fullName',
   'isActive',
@@ -16,4 +18,5 @@ export const CLIENTS_ALLOWED_ORDER_BY = [
   'createdAt',
 ] as const;
 
-export type GetClientsPaginatedRequest = IPaginateRequest<ClientsListFilters>;
+/** Typed pagination request for the get-clients-paginated use case. */
+export type GetClientsPaginatedRequest = PaginationRequest<ClientsListFilters>;

@@ -1,6 +1,10 @@
 import { ShippingMethodWithInclude } from '@/persistence/repositories/shipping/shipping-method/shipping-method.include';
 import { ShippingMethodResponseDTO } from './shipping-method.response';
 
+/**
+ * Maps a shipping method entity to ShippingMethodResponseDTO.
+ * Converts Decimal price to string for JSON-safe responses.
+ */
 export function toShippingMethodResponse(
   shippingMethod: ShippingMethodWithInclude,
 ): ShippingMethodResponseDTO {

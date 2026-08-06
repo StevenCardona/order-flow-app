@@ -1,6 +1,6 @@
 import { CreateProductDTO } from '@/application/products/create-product/create-product.model';
 import { UpdateProductDTO } from '@/application/products/update-product/update-product.model';
-import { IPaginateRepoParams } from '@/infrastructure/types/paginate-request';
+import { PaginationRepoParams } from '@/infrastructure/types/pagination';
 import { prisma } from '@/persistence/prisma/config/prisma';
 import { Prisma } from '@/persistence/prisma/generated/prisma/client';
 import { IProductRepository } from '@/persistence/types/interfaces/products/iproduct.repository';
@@ -37,7 +37,7 @@ export class ProductRepository implements IProductRepository {
   }
 
   async getPaginated(
-    params: IPaginateRepoParams<Prisma.ProductWhereInput, Prisma.ProductOrderByWithRelationInput>,
+    params: PaginationRepoParams<Prisma.ProductWhereInput, Prisma.ProductOrderByWithRelationInput>,
   ): Promise<{ data: ProductWithInclude[]; total: number }> {
     const { skip, take, orderBy, where } = params;
 

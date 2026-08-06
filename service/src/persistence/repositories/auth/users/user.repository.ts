@@ -1,6 +1,6 @@
 import { CreateUserPersistenceDTO } from '@/application/auth/users/create-user/create-user.model';
 import { UpdateUserDTO } from '@/application/auth/users/update-user/update-user.model';
-import { IPaginateRepoParams } from '@/infrastructure/types/paginate-request';
+import { PaginationRepoParams } from '@/infrastructure/types/pagination';
 import { prisma } from '@/persistence/prisma/config/prisma';
 import { Prisma } from '@/persistence/prisma/generated/prisma/client';
 import { IUserRepository } from '@/persistence/types/interfaces/auth/iuser.repository';
@@ -43,7 +43,7 @@ export class UserRepository implements IUserRepository {
   }
 
   async getPaginated(
-    params: IPaginateRepoParams<Prisma.UserWhereInput, Prisma.UserOrderByWithRelationInput>,
+    params: PaginationRepoParams<Prisma.UserWhereInput, Prisma.UserOrderByWithRelationInput>,
   ): Promise<{ data: UserWithInclude[]; total: number }> {
     const { skip, take, orderBy, where } = params;
 

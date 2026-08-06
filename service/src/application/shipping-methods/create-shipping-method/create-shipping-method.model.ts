@@ -1,3 +1,4 @@
+/** Input DTO for creating a shipping method. */
 export interface CreateShippingMethodDTO {
   name: string;
   description?: string | null;

@@ -1,3 +1,4 @@
+/** API response shape for a user, including role name and audit display names. */
 export interface UserResponseDTO {
   id: string;
   username: string;

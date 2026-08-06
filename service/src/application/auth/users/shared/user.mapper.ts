@@ -1,6 +1,12 @@
 import { UserWithInclude } from '@/persistence/repositories/auth/users/user.include';
 import { UserResponseDTO } from './user.response';
 
+/**
+ * Maps a persisted user (with role and audit relations) to the API response DTO.
+ * Resolves createdByName/updatedByName from nested audit users and roleName from the role relation.
+ * @param user - User entity with includes loaded from persistence.
+ * @returns User response DTO for the controller.
+ */
 export function toUserResponse(user: UserWithInclude): UserResponseDTO {
   return {
     id: user.id,

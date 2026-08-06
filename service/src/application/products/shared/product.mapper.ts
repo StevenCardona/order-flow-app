@@ -2,6 +2,10 @@ import { ProductWithInclude } from '@/persistence/repositories/products/product/
 import { ProductResponseDTO } from './product.response';
 import { decimalToString } from '@/infrastructure/utils';
 
+/**
+ * Maps a product entity to ProductResponseDTO.
+ * Converts Decimal fields (price, comparedPrice, weight) to string for JSON-safe responses.
+ */
 export function toProductResponse(product: ProductWithInclude): ProductResponseDTO {
   return {
     id: product.id,

@@ -1,3 +1,4 @@
+/** Input DTO for updating a product. */
 export interface UpdateProductDTO {
   categoryId?: string;
   name?: string;

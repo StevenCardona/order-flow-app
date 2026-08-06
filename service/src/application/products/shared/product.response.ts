@@ -1,8 +1,10 @@
+/** Nested category summary embedded in a product response. */
 export interface ProductCategorySummaryDTO {
   id: string;
   name: string;
 }
 
+/** Product API response DTO. */
 export interface ProductResponseDTO {
   id: string;
   categoryId: string;

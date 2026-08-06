@@ -1,5 +1,6 @@
 import type { ClientGender } from '@/persistence/types/constants/client-gender';
 
+/** Payload from the HTTP request to create a client. */
 export interface CreateClientDTO {
   fullName: string;
   document?: string | null;

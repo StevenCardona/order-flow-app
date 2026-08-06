@@ -1,6 +1,6 @@
 import { CreateShippingMethodDTO } from '@/application/shipping-methods/create-shipping-method/create-shipping-method.model';
 import { UpdateShippingMethodDTO } from '@/application/shipping-methods/update-shipping-method/update-shipping-method.model';
-import { IPaginateRepoParams } from '@/infrastructure/types/paginate-request';
+import { PaginationRepoParams } from '@/infrastructure/types/pagination';
 import { prisma } from '@/persistence/prisma/config/prisma';
 import { Prisma } from '@/persistence/prisma/generated/prisma/client';
 import { IShippingMethodRepository } from '@/persistence/types/interfaces/shipping/ishipping-method.repository';
@@ -48,7 +48,7 @@ export class ShippingMethodRepository implements IShippingMethodRepository {
   }
 
   async getPaginated(
-    params: IPaginateRepoParams<
+    params: PaginationRepoParams<
       Prisma.ShippingMethodWhereInput,
       Prisma.ShippingMethodOrderByWithRelationInput
     >,
