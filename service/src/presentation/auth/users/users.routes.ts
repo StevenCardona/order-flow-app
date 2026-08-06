@@ -9,6 +9,7 @@ const router = Router();
 const requireAdmin = [authenticate, authorize(UserRoleName.ADMIN)];
 
 router.get('/', ...requireAdmin, usersController.getUsersList);
+router.get('/paginated', ...requireAdmin, usersController.getUsersPaginated);
 router.get('/:id', ...requireAdmin, usersController.getUserById);
 router.post('/', ...requireAdmin, usersController.createUser);
 router.patch('/:id', ...requireAdmin, usersController.updateUser);

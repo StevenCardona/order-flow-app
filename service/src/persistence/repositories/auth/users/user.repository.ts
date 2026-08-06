@@ -1,8 +1,10 @@
 import { CreateUserPersistenceDTO } from '@/application/auth/users/create-user/create-user.model';
 import { UpdateUserDTO } from '@/application/auth/users/update-user/update-user.model';
+import { IPaginateRepoParams } from '@/infrastructure/types/paginate-request';
+import { prisma } from '@/persistence/prisma/config/prisma';
+import { Prisma } from '@/persistence/prisma/generated/prisma/client';
 import { IUserRepository } from '@/persistence/types/interfaces/auth/iuser.repository';
 import { sortUser, userInclude, UserWithInclude } from './user.include';
-import { prisma } from '@/persistence/prisma/config/prisma';
 
 export class UserRepository implements IUserRepository {
   async create(data: CreateUserPersistenceDTO): Promise<UserWithInclude> {
@@ -38,6 +40,25 @@ export class UserRepository implements IUserRepository {
     });
 
     return users;
+  }
+
+  async getPaginated(
+    params: IPaginateRepoParams<Prisma.UserWhereInput, Prisma.UserOrderByWithRelationInput>,
+  ): Promise<{ data: UserWithInclude[]; total: number }> {
+    const { skip, take, orderBy, where } = params;
+
+    const [data, total] = await Promise.all([
+      prisma.user.findMany({
+        where,
+        include: userInclude,
+        orderBy,
+        skip,
+        take,
+      }),
+      prisma.user.count({ where }),
+    ]);
+
+    return { data, total };
   }
 
   async getByEmail(email: string): Promise<UserWithInclude | null> {

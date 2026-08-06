@@ -7,6 +7,8 @@ import { errorHandler } from './infrastructure/middleware/error-handler.middlewa
 import { loginRoutes } from './presentation/auth/login/login.routes';
 import { rolesRoutes } from './presentation/auth/roles/roles.routes';
 import { usersRoutes } from './presentation/auth/users/users.routes';
+import { categoriesRoutes } from './presentation/categories/categories.routes';
+import { productsRoutes } from './presentation/products/products.routes';
 
 const app = express();
 
@@ -25,6 +27,8 @@ app.use(express.urlencoded({ extended: false, limit: '100kb' }));
 app.use('/api/v1/auth/login', loginRateLimiter, loginRoutes);
 app.use('/api/v1/auth/users', usersRoutes);
 app.use('/api/v1/auth/roles', rolesRoutes);
+app.use('/api/v1/categories', categoriesRoutes);
+app.use('/api/v1/products', productsRoutes);
 
 app.get('/health', (_req, res) => {
   res.status(200).json({ success: true, message: 'service is up' });

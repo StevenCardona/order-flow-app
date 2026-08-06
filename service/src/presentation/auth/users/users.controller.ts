@@ -2,13 +2,17 @@ import { NextFunction, Request, Response } from 'express';
 import { CreateUserUseCase } from '@/application/auth/users/create-user/create-user.usecase';
 import { GetUserByIdUseCase } from '@/application/auth/users/get-user-by-id/get-user-by-id.usecase';
 import { GetUsersListUseCase } from '@/application/auth/users/get-users-list/get-users-list.usecase';
+import { GetUsersPaginatedRequest } from '@/application/auth/users/get-users-paginated/get-users-paginated.model';
+import { GetUsersPaginatedUseCase } from '@/application/auth/users/get-users-paginated/get-users-paginated.usecase';
 import { LoginUseCase } from '@/application/auth/users/login/login.usecase';
 import { UpdateUserUseCase } from '@/application/auth/users/update-user/update-user.usecase';
 import { UpdateUserDTO } from '@/application/auth/users/update-user/update-user.model';
+import { parseOptionalBoolean, parsePositiveInt } from '@/infrastructure/utils';
 
 export class UsersController {
   constructor(
     private readonly getUsersListUseCase: GetUsersListUseCase,
+    private readonly getUsersPaginatedUseCase: GetUsersPaginatedUseCase,
     private readonly getUserByIdUseCase: GetUserByIdUseCase,
     private readonly createUserUseCase: CreateUserUseCase,
     private readonly updateUserUseCase: UpdateUserUseCase,
@@ -18,6 +22,36 @@ export class UsersController {
   getUsersList = async (_req: Request, res: Response, next: NextFunction) => {
     try {
       const result = await this.getUsersListUseCase.execute();
+      return res.status(200).json({ success: true, data: result });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  getUsersPaginated = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const isActive = parseOptionalBoolean(req.query.isActive);
+      const mustChangePassword = parseOptionalBoolean(req.query.mustChangePassword);
+
+      const request: GetUsersPaginatedRequest = {
+        page: parsePositiveInt(req.query.page, 1),
+        pageSize: parsePositiveInt(req.query.pageSize, 10),
+        order: req.query.order === 'asc' || req.query.order === 'desc' ? req.query.order : undefined,
+        orderBy: typeof req.query.orderBy === 'string' ? req.query.orderBy : undefined,
+        searchTerm: typeof req.query.searchTerm === 'string' ? req.query.searchTerm : undefined,
+      };
+
+      if (isActive !== undefined || mustChangePassword !== undefined) {
+        request.filters = {};
+        if (isActive !== undefined) {
+          request.filters.isActive = isActive;
+        }
+        if (mustChangePassword !== undefined) {
+          request.filters.mustChangePassword = mustChangePassword;
+        }
+      }
+
+      const result = await this.getUsersPaginatedUseCase.execute(request);
       return res.status(200).json({ success: true, data: result });
     } catch (error) {
       next(error);

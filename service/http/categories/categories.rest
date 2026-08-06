@@ -1,0 +1,35 @@
+@baseUrl = http://localhost:5500/api/v1/categories
+@token = paste-your-jwt-here
+@categoryId = paste-category-uuid-here
+
+### List categories (admin or seller)
+GET {{baseUrl}}
+Authorization: Bearer {{token}}
+
+### Get category by id (admin or seller)
+GET {{baseUrl}}/{{categoryId}}
+Authorization: Bearer {{token}}
+
+### Create category (admin only)
+POST {{baseUrl}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Bebidas",
+  "description": "Café, té y más",
+  "color": "#8B4513",
+  "icon": "coffee",
+  "imageUrl": null
+}
+
+### Update category / soft deactivate (admin only)
+PATCH {{baseUrl}}/{{categoryId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "description": "Café, té e infusiones",
+  "icon": "cup-soda",
+  "isActive": false
+}

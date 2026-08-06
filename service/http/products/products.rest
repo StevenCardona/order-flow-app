@@ -1,0 +1,49 @@
+@baseUrl = http://localhost:5500/api/v1/products
+@token = paste-your-jwt-here
+@productId = paste-product-uuid-here
+@categoryId = paste-category-uuid-here
+
+### Paginated products (admin or seller)
+GET {{baseUrl}}/paginated?page=1&pageSize=10&order=asc&orderBy=name&searchTerm=&categoryId={{categoryId}}&isActive=true
+Authorization: Bearer {{token}}
+
+### Paginated products sorted by category
+GET {{baseUrl}}/paginated?page=1&pageSize=10&order=asc&orderBy=category
+Authorization: Bearer {{token}}
+
+### Paginated products sorted by price
+GET {{baseUrl}}/paginated?page=1&pageSize=10&order=desc&orderBy=price
+Authorization: Bearer {{token}}
+
+### Get product by id (admin or seller)
+GET {{baseUrl}}/{{productId}}
+Authorization: Bearer {{token}}
+
+### Create product (admin only)
+POST {{baseUrl}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "categoryId": "{{categoryId}}",
+  "name": "Café Premium 250g",
+  "description": "Grano tostado medio",
+  "sku": "CAF-250-001",
+  "stock": 100,
+  "price": "25.50",
+  "comparedPrice": "29.90",
+  "weight": "0.250",
+  "isFragile": false,
+  "imageUrl": null
+}
+
+### Update product / soft deactivate (admin only)
+PATCH {{baseUrl}}/{{productId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "price": "24.90",
+  "stock": 80,
+  "isActive": false
+}

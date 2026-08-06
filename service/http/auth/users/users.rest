@@ -6,6 +6,10 @@
 GET {{baseUrl}}
 Authorization: Bearer {{token}}
 
+### List users (paginated + filters)
+GET {{baseUrl}}/paginated?page=1&pageSize=10&order=desc&orderBy=createdAt&isActive=true&mustChangePassword=true&searchTerm=john
+Authorization: Bearer {{token}}
+
 ### Get user by id
 GET {{baseUrl}}/{{userId}}
 Authorization: Bearer {{token}}

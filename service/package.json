@@ -8,6 +8,7 @@
     "test": "jest",
     "start": "node dist/server.js",
     "prisma:generate": "prisma generate",
+    "db:seed": "tsx src/infrastructure/scripts/seed.ts",
     "postinstall": "prisma generate"
   },
   "keywords": [],

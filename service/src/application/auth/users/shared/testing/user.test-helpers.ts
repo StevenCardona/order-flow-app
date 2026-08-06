@@ -37,6 +37,7 @@ export function createUserRepositoryMock(
     getByUsername: jest.fn(),
     getByDocument: jest.fn(),
     getAll: jest.fn(),
+    getPaginated: jest.fn(),
     ...overrides,
   };
 }
