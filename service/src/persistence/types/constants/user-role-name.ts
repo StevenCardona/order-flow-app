@@ -1,6 +1,6 @@
 export const UserRoleName = {
   ADMIN: 'admin',
-  VENDEDOR: 'vendedor',
+  SELLER: 'seller',
 } as const;
 
 export type UserRoleName = (typeof UserRoleName)[keyof typeof UserRoleName];

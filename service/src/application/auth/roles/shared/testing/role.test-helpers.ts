@@ -1,4 +1,4 @@
-import { RoleWithAudit } from '@/persistence/auth/roles/role.include';
+import { RoleWithAudit } from '@/persistence/repositories/auth/roles/role.include';
 import { IRoleRepository } from '@/persistence/types/interfaces/auth/irole.repository';
 
 type RoleFixture = Partial<RoleWithAudit> & Pick<RoleWithAudit, 'id' | 'name'>;

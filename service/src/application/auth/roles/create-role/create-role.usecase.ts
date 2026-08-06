@@ -11,7 +11,7 @@ export class CreateRoleUseCase {
     const existingRole = await this.repository.getByName(data.name);
 
     if (existingRole) {
-      throw new ConflictError(`Role with name ${data.name} already exists.`);
+      throw new ConflictError(`Ya existe un rol con el nombre ${data.name}.`);
     }
 
     const role = await this.repository.create({

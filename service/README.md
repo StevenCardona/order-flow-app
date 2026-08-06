@@ -40,7 +40,7 @@ flowchart LR
 | Tabla en BD | **Plural** | `@@map("roles")` |
 | Carpetas application / presentation | **Plural** | `application/auth/roles/` |
 | Use-case folders | **Singular kebab** | `create-role/`, `get-role-by-id/` |
-| Ruta HTTP | **Plural** | `/api/v1/roles` |
+| Ruta HTTP | **Plural bajo auth** | `/api/v1/auth/roles` |
 | Puerto | `I{Resource}Repository` | `IRoleRepository` |
 
 - No importes el client de Prisma dentro de `application/` (solo tipos vía includes en `persistence/`).
@@ -219,13 +219,13 @@ router.patch('/:id', authenticate, rolesController.updateRole);
 ### 8. Montar en `app.ts`
 
 ```ts
-app.use('/api/v1/roles', rolesRoutes);
+app.use('/api/v1/auth/roles', rolesRoutes);
 
 // Siempre al final:
 app.use(errorHandler);
 ```
 
-URL final: `POST /api/v1/roles`, `GET /api/v1/roles/:id`, etc.
+URL final: `POST /api/v1/auth/roles`, `GET /api/v1/auth/roles/:id`, etc.
 
 ### 9. (Opcional) Cliente REST
 

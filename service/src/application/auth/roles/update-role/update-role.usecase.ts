@@ -1,5 +1,5 @@
-import { IRoleRepository } from '@/persistence/types/interfaces/auth/irole.repository';
 import { ConflictError, ForbiddenError, NotFoundError } from '@/infrastructure/errors/app-errors';
+import { IRoleRepository } from '@/persistence/types/interfaces/auth/irole.repository';
 import { toRoleResponse } from '../shared/role.mapper';
 import { RoleResponseDTO } from '../shared/role.response';
 import { UpdateRoleDTO } from './update-role.model';
@@ -11,27 +11,21 @@ export class UpdateRoleUseCase {
     const existingRole = await this.repository.getById(id);
 
     if (!existingRole) {
-      throw new NotFoundError(`Role with id ${id} not found.`);
+      throw new NotFoundError('No se encontró el rol.');
     }
 
     if (existingRole.isSystemRole) {
-      throw new ForbiddenError('System roles cannot be modified.');
+      throw new ForbiddenError('Los roles del sistema no se pueden modificar.');
     }
 
-    if (data.name !== existingRole.name) {
+    if (data.name !== undefined && data.name !== existingRole.name) {
       const roleWithSameName = await this.repository.getByName(data.name);
       if (roleWithSameName && roleWithSameName.id !== id) {
-        throw new ConflictError(`Role with name ${data.name} already exists.`);
+        throw new ConflictError(`Ya existe un rol con el nombre ${data.name}.`);
       }
     }
 
-    const role = await this.repository.update(id, {
-      name: data.name,
-      description: data.description,
-      isActive: data.isActive,
-      updatedBy: data.updatedBy,
-    });
-
+    const role = await this.repository.update(id, data);
     return toRoleResponse(role);
   }
 }

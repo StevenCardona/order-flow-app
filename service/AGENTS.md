@@ -25,7 +25,7 @@ persistence/    Prisma client, includes/payloads, repository implementations
 | Tests | `*.usecase.test.ts` next to the use case | Helpers in `shared/testing/` |
 
 - Prefer **singular kebab-case** for resources and use-case folders.
-- HTTP routes stay **plural** (`/api/v1/roles`).
+- HTTP routes stay **plural** under auth (`/api/v1/auth/roles`, `/api/v1/auth/users`).
 - Do not put Prisma imports in `application/` except via shared types that already live in `persistence/`.
 - Wire `new Repository()` + use cases in `*.composition.ts`, not in routes.
 

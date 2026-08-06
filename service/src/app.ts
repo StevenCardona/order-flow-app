@@ -2,8 +2,11 @@ import cors, { CorsOptions } from 'cors';
 import express from 'express';
 import helmet from 'helmet';
 import { CORS_ORIGIN } from './infrastructure/config/env.config';
-import { rolesRoutes } from './presentation/auth/roles/roles.routes';
+import { apiRateLimiter, loginRateLimiter } from './infrastructure/middleware/rate-limit.middleware';
 import { errorHandler } from './infrastructure/middleware/error-handler.middleware';
+import { loginRoutes } from './presentation/auth/login/login.routes';
+import { rolesRoutes } from './presentation/auth/roles/roles.routes';
+import { usersRoutes } from './presentation/auth/users/users.routes';
 
 const app = express();
 
@@ -12,17 +15,18 @@ const corsOptions: CorsOptions = {
   credentials: true,
 };
 
-app.use(cors(corsOptions));
-
-app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
 app.use(helmet());
+app.use(cors(corsOptions));
+app.use('/api/', apiRateLimiter);
 
-// Rutas
-app.use('/api/v1/roles', rolesRoutes);
+app.use(express.json({ limit: '100kb' }));
+app.use(express.urlencoded({ extended: false, limit: '100kb' }));
 
-// Health check
-app.get('/health', (req, res) => {
+app.use('/api/v1/auth/login', loginRateLimiter, loginRoutes);
+app.use('/api/v1/auth/users', usersRoutes);
+app.use('/api/v1/auth/roles', rolesRoutes);
+
+app.get('/health', (_req, res) => {
   res.status(200).json({ success: true, message: 'service is up' });
 });
 

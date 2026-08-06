@@ -1,6 +1,6 @@
 import { CreateRoleDTO } from '@/application/auth/roles/create-role/create-role.model';
 import { UpdateRoleDTO } from '@/application/auth/roles/update-role/update-role.model';
-import { RoleWithAudit } from '@/persistence/auth/roles/role.include';
+import { RoleWithAudit } from '@/persistence/repositories/auth/roles/role.include';
 
 export interface IRoleRepository {
   create(data: CreateRoleDTO): Promise<RoleWithAudit>;

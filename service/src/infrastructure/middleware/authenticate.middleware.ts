@@ -6,7 +6,7 @@ export function authenticate(req: Request, res: Response, next: NextFunction) {
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    throw new UnauthorizedError('Invalid Token');
+    throw new UnauthorizedError('Token inválido.');
   }
 
   const token = authHeader.split(' ')[1];
@@ -16,6 +16,6 @@ export function authenticate(req: Request, res: Response, next: NextFunction) {
     req.user = payload;
     next();
   } catch (error) {
-    throw new UnauthorizedError('Unable to verify token: invalid or expired');
+    throw new UnauthorizedError('No se pudo verificar el token: inválido o expirado.');
   }
 }

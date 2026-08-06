@@ -37,6 +37,7 @@ CREATE TABLE "users" (
     "role_id" UUID NOT NULL,
     "is_system_user" BOOLEAN NOT NULL DEFAULT false,
     "is_active" BOOLEAN NOT NULL DEFAULT true,
+    "must_change_password" BOOLEAN NOT NULL DEFAULT true,
     "created_by" UUID,
     "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_by" UUID,

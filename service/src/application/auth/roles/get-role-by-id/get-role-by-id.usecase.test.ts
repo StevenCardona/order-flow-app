@@ -9,7 +9,7 @@ describe('GetRoleByIdUseCase', () => {
   it('returns the role when it exists', async () => {
     const role = makeRoleWithAudit({
       id: 'role-1',
-      name: 'vendedor',
+      name: 'seller',
       createdByUser: { username: 'admin' },
     });
 

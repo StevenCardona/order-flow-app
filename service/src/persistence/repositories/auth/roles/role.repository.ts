@@ -1,7 +1,7 @@
 import { CreateRoleDTO } from '@/application/auth/roles/create-role/create-role.model';
 import { UpdateRoleDTO } from '@/application/auth/roles/update-role/update-role.model';
 import { IRoleRepository } from '@/persistence/types/interfaces/auth/irole.repository';
-import { roleInclude, RoleWithAudit, sortRole } from '@/persistence/auth/roles/role.include';
+import { roleInclude, RoleWithAudit, sortRole } from '@/persistence/repositories/auth/roles/role.include';
 import { prisma } from '@/persistence/prisma/config/prisma';
 
 export class RoleRepository implements IRoleRepository {

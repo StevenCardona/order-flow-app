@@ -3,6 +3,7 @@ import { GetRoleListUseCase } from '@/application/auth/roles/get-role-list/get-r
 import { GetRoleByIdUseCase } from '@/application/auth/roles/get-role-by-id/get-role-by-id.usecase';
 import { CreateRoleUseCase } from '@/application/auth/roles/create-role/create-role.usecase';
 import { UpdateRoleUseCase } from '@/application/auth/roles/update-role/update-role.usecase';
+import { UpdateRoleDTO } from '@/application/auth/roles/update-role/update-role.model';
 
 export class RoleController {
   constructor(
@@ -47,12 +48,21 @@ export class RoleController {
   updateRole = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const id = String(req.params.id);
-      const result = await this.updateRoleUseCase.execute(id, {
-        name: req.body.name,
-        description: req.body.description ?? null,
-        isActive: req.body.isActive,
+      const payload: UpdateRoleDTO = {
         updatedBy: req.user?.sub ?? null,
-      });
+      };
+
+      if (req.body.name !== undefined) {
+        payload.name = req.body.name;
+      }
+      if (req.body.description !== undefined) {
+        payload.description = req.body.description ?? null;
+      }
+      if (req.body.isActive !== undefined) {
+        payload.isActive = req.body.isActive;
+      }
+
+      const result = await this.updateRoleUseCase.execute(id, payload);
       return res.status(200).json({ success: true, data: result });
     } catch (error) {
       next(error);

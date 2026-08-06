@@ -1,4 +1,4 @@
-import { RoleWithAudit } from '@/persistence/auth/roles/role.include';
+import { RoleWithAudit } from '@/persistence/repositories/auth/roles/role.include';
 import { RoleResponseDTO } from './role.response';
 
 export function toRoleResponse(role: RoleWithAudit): RoleResponseDTO {

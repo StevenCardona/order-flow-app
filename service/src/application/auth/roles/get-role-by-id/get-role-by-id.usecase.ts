@@ -10,7 +10,7 @@ export class GetRoleByIdUseCase {
     const role = await this.repository.getById(id);
 
     if (!role) {
-      throw new NotFoundError(`Role with id ${id} not found.`);
+      throw new NotFoundError('No se encontró el rol.');
     }
 
     return toRoleResponse(role);

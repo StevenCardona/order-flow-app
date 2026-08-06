@@ -8,12 +8,12 @@ import {
 describe('UpdateRoleUseCase', () => {
   const existing = makeRoleWithAudit({
     id: 'role-1',
-    name: 'vendedor',
+    name: 'seller',
     description: 'Sales',
     createdByUser: { username: 'admin' },
   });
 
-  it('updates a role when it exists and the name is free', async () => {
+  it('updates only provided fields', async () => {
     const updated = makeRoleWithAudit({
       ...existing,
       description: 'Sales updated',
@@ -24,22 +24,18 @@ describe('UpdateRoleUseCase', () => {
 
     const repository = createRoleRepositoryMock({
       getById: jest.fn().mockResolvedValue(existing),
-      getByName: jest.fn().mockResolvedValue(null),
       update: jest.fn().mockResolvedValue(updated),
     });
 
     const useCase = new UpdateRoleUseCase(repository);
     const result = await useCase.execute('role-1', {
-      name: 'vendedor',
       description: 'Sales updated',
-      isActive: true,
       updatedBy: 'user-2',
     });
 
+    expect(repository.getByName).not.toHaveBeenCalled();
     expect(repository.update).toHaveBeenCalledWith('role-1', {
-      name: 'vendedor',
       description: 'Sales updated',
-      isActive: true,
       updatedBy: 'user-2',
     });
     expect(result.description).toBe('Sales updated');
@@ -56,8 +52,6 @@ describe('UpdateRoleUseCase', () => {
     await expect(
       useCase.execute('missing', {
         name: 'x',
-        description: null,
-        isActive: true,
         updatedBy: 'user-2',
       }),
     ).rejects.toBeInstanceOf(NotFoundError);
@@ -80,8 +74,6 @@ describe('UpdateRoleUseCase', () => {
 
     await expect(
       useCase.execute('role-sys', {
-        name: 'admin',
-        description: null,
         isActive: false,
         updatedBy: 'user-2',
       }),
@@ -101,8 +93,6 @@ describe('UpdateRoleUseCase', () => {
     await expect(
       useCase.execute('role-1', {
         name: 'supervisor',
-        description: null,
-        isActive: true,
         updatedBy: 'user-2',
       }),
     ).rejects.toBeInstanceOf(ConflictError);

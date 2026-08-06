@@ -9,6 +9,7 @@ export interface User {
   roleId: string;
   isSystemUser: boolean;
   isActive: boolean;
+  mustChangePassword: boolean;
   createdBy: string | null;
   createdAt: Date;
   updatedBy: string | null;
