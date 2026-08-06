@@ -26,8 +26,9 @@ export class CategoryRepository implements ICategoryRepository {
     });
   }
 
-  async getAll(): Promise<CategoryWithAudit[]> {
+  async getAll(activeOnly = false): Promise<CategoryWithAudit[]> {
     return prisma.category.findMany({
+      where: activeOnly ? { isActive: true } : undefined,
       include: categoryInclude,
       orderBy: sortCategory,
     });

@@ -29,7 +29,7 @@ describe('GetCategoryListUseCase', () => {
     const useCase = new GetCategoryListUseCase(repository);
     const result = await useCase.execute();
 
-    expect(repository.getAll).toHaveBeenCalledWith();
+    expect(repository.getAll).toHaveBeenCalledWith(false);
     expect(result).toHaveLength(2);
     expect(result[0].name).toBe('Bebidas');
     expect(result[0].createdByName).toBe('admin');

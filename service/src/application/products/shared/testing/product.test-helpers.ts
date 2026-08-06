@@ -40,6 +40,7 @@ export function createProductRepositoryMock(
     update: jest.fn(),
     getById: jest.fn(),
     getBySku: jest.fn(),
+    getAll: jest.fn(),
     getPaginated: jest.fn(),
     ...overrides,
   };

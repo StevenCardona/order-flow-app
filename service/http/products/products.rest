@@ -3,6 +3,10 @@
 @productId = paste-product-uuid-here
 @categoryId = paste-category-uuid-here
 
+### Products list (admin or seller)
+GET {{baseUrl}}?isActive=true
+Authorization: Bearer {{token}}
+
 ### Paginated products (admin or seller)
 GET {{baseUrl}}/paginated?page=1&pageSize=10&order=asc&orderBy=name&searchTerm=&categoryId={{categoryId}}&isActive=true
 Authorization: Bearer {{token}}

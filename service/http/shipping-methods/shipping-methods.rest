@@ -1,0 +1,53 @@
+@baseUrl = http://localhost:5500/api/v1/shipping-methods
+@token = paste-your-jwt-here
+@shippingMethodId = paste-shipping-method-uuid-here
+
+### List shipping methods (admin or seller)
+GET {{baseUrl}}
+Authorization: Bearer {{token}}
+
+### List active shipping methods only
+GET {{baseUrl}}?isActive=true
+Authorization: Bearer {{token}}
+
+### Paginated shipping methods (admin or seller)
+GET {{baseUrl}}/paginated?page=1&pageSize=10&order=asc&orderBy=shippingCompany&searchTerm=&shippingCompany=&isActive=true
+Authorization: Bearer {{token}}
+
+### Paginated shipping methods sorted by price
+GET {{baseUrl}}/paginated?page=1&pageSize=10&order=asc&orderBy=price
+Authorization: Bearer {{token}}
+
+### Paginated shipping methods sorted by isActive
+GET {{baseUrl}}/paginated?page=1&pageSize=10&order=desc&orderBy=isActive
+Authorization: Bearer {{token}}
+
+### Get shipping method by id (admin or seller)
+GET {{baseUrl}}/{{shippingMethodId}}
+Authorization: Bearer {{token}}
+
+### Create shipping method (admin only)
+POST {{baseUrl}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Servientrega estándar",
+  "description": "Entrega nacional 2-4 días",
+  "estimatedTime": "2-4 días hábiles",
+  "price": "12.50",
+  "shippingCompany": "Servientrega",
+  "notes": null
+}
+
+### Update shipping method / soft deactivate (admin only)
+PATCH {{baseUrl}}/{{shippingMethodId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Servientrega express",
+  "estimatedTime": "1-2 días hábiles",
+  "price": "18.00",
+  "isActive": false
+}

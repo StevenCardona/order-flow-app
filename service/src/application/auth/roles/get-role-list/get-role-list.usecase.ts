@@ -5,8 +5,8 @@ import { RoleResponseDTO } from '../shared/role.response';
 export class GetRoleListUseCase {
   constructor(private readonly repository: IRoleRepository) {}
 
-  async execute(): Promise<RoleResponseDTO[]> {
-    const roles = await this.repository.getAll(true);
+  async execute(activeOnly = false): Promise<RoleResponseDTO[]> {
+    const roles = await this.repository.getAll(activeOnly);
     return roles.map(toRoleResponse);
   }
 }

@@ -5,8 +5,8 @@ import { CategoryResponseDTO } from '../shared/category.response';
 export class GetCategoryListUseCase {
   constructor(private readonly repository: ICategoryRepository) {}
 
-  async execute(): Promise<CategoryResponseDTO[]> {
-    const categories = await this.repository.getAll();
+  async execute(activeOnly = false): Promise<CategoryResponseDTO[]> {
+    const categories = await this.repository.getAll(activeOnly);
     return categories.map(toCategoryResponse);
   }
 }

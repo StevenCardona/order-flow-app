@@ -10,6 +10,7 @@ export interface IProductRepository {
 
   getById(id: string): Promise<ProductWithInclude | null>;
   getBySku(sku: string): Promise<ProductWithInclude | null>;
+  getAll(activeOnly?: boolean): Promise<ProductWithInclude[]>;
   getPaginated(
     params: IPaginateRepoParams<Prisma.ProductWhereInput, Prisma.ProductOrderByWithRelationInput>,
   ): Promise<{ data: ProductWithInclude[]; total: number }>;

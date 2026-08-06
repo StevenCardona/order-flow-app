@@ -6,6 +6,10 @@
 GET {{baseUrl}}
 Authorization: Bearer {{token}}
 
+### List active categories only
+GET {{baseUrl}}?isActive=true
+Authorization: Bearer {{token}}
+
 ### Get category by id (admin or seller)
 GET {{baseUrl}}/{{categoryId}}
 Authorization: Bearer {{token}}

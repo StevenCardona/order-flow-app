@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response } from 'express';
 import { CreateProductUseCase } from '@/application/products/create-product/create-product.usecase';
 import { GetProductByIdUseCase } from '@/application/products/get-product-by-id/get-product-by-id.usecase';
+import { GetProductListUseCase } from '@/application/products/get-product-list/get-product-list.usecase';
 import { GetProductsPaginatedRequest } from '@/application/products/get-products-paginated/get-products-paginated.model';
 import { GetProductsPaginatedUseCase } from '@/application/products/get-products-paginated/get-products-paginated.usecase';
 import { UpdateProductDTO } from '@/application/products/update-product/update-product.model';
@@ -9,11 +10,22 @@ import { parseOptionalBoolean, parsePositiveInt } from '@/infrastructure/utils';
 
 export class ProductsController {
   constructor(
+    private readonly getProductListUseCase: GetProductListUseCase,
     private readonly getProductsPaginatedUseCase: GetProductsPaginatedUseCase,
     private readonly getProductByIdUseCase: GetProductByIdUseCase,
     private readonly createProductUseCase: CreateProductUseCase,
     private readonly updateProductUseCase: UpdateProductUseCase,
   ) {}
+
+  getProductsList = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const activeOnly = parseOptionalBoolean(req.query.isActive) === true;
+      const result = await this.getProductListUseCase.execute(activeOnly);
+      return res.status(200).json({ success: true, data: result });
+    } catch (error) {
+      next(error);
+    }
+  };
 
   getProductsPaginated = async (req: Request, res: Response, next: NextFunction) => {
     try {

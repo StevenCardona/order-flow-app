@@ -4,6 +4,7 @@ import { GetCategoryByIdUseCase } from '@/application/categories/get-category-by
 import { GetCategoryListUseCase } from '@/application/categories/get-category-list/get-category-list.usecase';
 import { UpdateCategoryDTO } from '@/application/categories/update-category/update-category.model';
 import { UpdateCategoryUseCase } from '@/application/categories/update-category/update-category.usecase';
+import { parseOptionalBoolean } from '@/infrastructure/utils';
 
 export class CategoriesController {
   constructor(
@@ -13,9 +14,10 @@ export class CategoriesController {
     private readonly updateCategoryUseCase: UpdateCategoryUseCase,
   ) {}
 
-  getCategoriesList = async (_req: Request, res: Response, next: NextFunction) => {
+  getCategoriesList = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const result = await this.getCategoryListUseCase.execute();
+      const activeOnly = parseOptionalBoolean(req.query.isActive) === true;
+      const result = await this.getCategoryListUseCase.execute(activeOnly);
       return res.status(200).json({ success: true, data: result });
     } catch (error) {
       next(error);

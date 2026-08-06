@@ -4,7 +4,7 @@ import { IPaginateRepoParams } from '@/infrastructure/types/paginate-request';
 import { prisma } from '@/persistence/prisma/config/prisma';
 import { Prisma } from '@/persistence/prisma/generated/prisma/client';
 import { IProductRepository } from '@/persistence/types/interfaces/products/iproduct.repository';
-import { productInclude, ProductWithInclude } from './product.include';
+import { productInclude, ProductWithInclude, sortProduct } from './product.include';
 
 export class ProductRepository implements IProductRepository {
   async create(data: CreateProductDTO): Promise<ProductWithInclude> {
@@ -25,6 +25,14 @@ export class ProductRepository implements IProductRepository {
         updatedAt: new Date(),
       },
       include: productInclude,
+    });
+  }
+
+  async getAll(activeOnly = false): Promise<ProductWithInclude[]> {
+    return prisma.product.findMany({
+      where: activeOnly ? { isActive: true } : undefined,
+      include: productInclude,
+      orderBy: sortProduct,
     });
   }
 

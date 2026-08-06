@@ -19,9 +19,10 @@ export class UsersController {
     private readonly loginUseCase: LoginUseCase,
   ) {}
 
-  getUsersList = async (_req: Request, res: Response, next: NextFunction) => {
+  getUsersList = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const result = await this.getUsersListUseCase.execute();
+      const activeOnly = parseOptionalBoolean(req.query.isActive) === true;
+      const result = await this.getUsersListUseCase.execute(activeOnly);
       return res.status(200).json({ success: true, data: result });
     } catch (error) {
       next(error);

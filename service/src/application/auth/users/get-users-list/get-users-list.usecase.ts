@@ -5,8 +5,8 @@ import { toUserResponse } from '../shared/user.mapper';
 export class GetUsersListUseCase {
   constructor(private readonly repository: IUserRepository) {}
 
-  async execute(): Promise<UserResponseDTO[]> {
-    const users = await this.repository.getAll(true);
+  async execute(activeOnly = false): Promise<UserResponseDTO[]> {
+    const users = await this.repository.getAll(activeOnly);
     return users.map(toUserResponse);
   }
 }

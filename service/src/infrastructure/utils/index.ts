@@ -1,3 +1,9 @@
+import { ClientGender } from '@/persistence/types/constants/client-gender';
+
+export function isValidGender(value: unknown): value is ClientGender {
+  return Object.values(ClientGender).includes(value as ClientGender);
+}
+
 export function decimalToString(value: { toString(): string } | null): string | null {
   return value == null ? null : value.toString();
 }

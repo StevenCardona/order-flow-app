@@ -1,0 +1,62 @@
+@baseUrl = http://localhost:5500/api/v1/clients
+@token = paste-your-jwt-here
+@clientId = paste-client-uuid-here
+
+### List clients (admin or seller)
+GET {{baseUrl}}
+Authorization: Bearer {{token}}
+
+### List active clients only (admin or seller)
+GET {{baseUrl}}?isActive=true
+Authorization: Bearer {{token}}
+
+### Paginated clients (admin or seller)
+GET {{baseUrl}}/paginated?page=1&pageSize=10&order=asc&orderBy=fullName&searchTerm=&isActive=true&canRemarketing=true&gender=female&city=Bogotá
+Authorization: Bearer {{token}}
+
+### Paginated clients sorted by city
+GET {{baseUrl}}/paginated?page=1&pageSize=10&order=asc&orderBy=city
+Authorization: Bearer {{token}}
+
+### Paginated clients sorted by gender
+GET {{baseUrl}}/paginated?page=1&pageSize=10&order=asc&orderBy=gender
+Authorization: Bearer {{token}}
+
+### Paginated clients sorted by isActive
+GET {{baseUrl}}/paginated?page=1&pageSize=10&order=desc&orderBy=isActive
+Authorization: Bearer {{token}}
+
+### Get client by id (admin or seller)
+GET {{baseUrl}}/{{clientId}}
+Authorization: Bearer {{token}}
+
+### Get client with orders and items (admin or seller)
+GET {{baseUrl}}/{{clientId}}/orders
+Authorization: Bearer {{token}}
+
+### Create client (admin or seller)
+POST {{baseUrl}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "fullName": "Ana Pérez",
+  "document": "123456789",
+  "cellphone": "3001234567",
+  "gender": "female",
+  "email": "ana.perez@example.com",
+  "city": "Bogotá",
+  "howMeetUs": "Instagram",
+  "canRemarketing": true
+}
+
+### Update client / soft deactivate (admin or seller)
+PATCH {{baseUrl}}/{{clientId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "city": "Medellín",
+  "canRemarketing": false,
+  "isActive": false
+}

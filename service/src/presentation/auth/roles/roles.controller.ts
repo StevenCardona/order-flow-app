@@ -4,6 +4,7 @@ import { GetRoleByIdUseCase } from '@/application/auth/roles/get-role-by-id/get-
 import { CreateRoleUseCase } from '@/application/auth/roles/create-role/create-role.usecase';
 import { UpdateRoleUseCase } from '@/application/auth/roles/update-role/update-role.usecase';
 import { UpdateRoleDTO } from '@/application/auth/roles/update-role/update-role.model';
+import { parseOptionalBoolean } from '@/infrastructure/utils';
 
 export class RoleController {
   constructor(
@@ -15,7 +16,8 @@ export class RoleController {
 
   getRolesList = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const result = await this.getRoleListUseCase.execute();
+      const activeOnly = parseOptionalBoolean(req.query.isActive) === true;
+      const result = await this.getRoleListUseCase.execute(activeOnly);
       return res.status(200).json({ success: true, data: result });
     } catch (error) {
       next(error);

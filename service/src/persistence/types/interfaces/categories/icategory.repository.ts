@@ -8,5 +8,5 @@ export interface ICategoryRepository {
 
   getById(id: string): Promise<CategoryWithAudit | null>;
   getByName(name: string): Promise<CategoryWithAudit | null>;
-  getAll(): Promise<CategoryWithAudit[]>;
+  getAll(activeOnly?: boolean): Promise<CategoryWithAudit[]>;
 }
