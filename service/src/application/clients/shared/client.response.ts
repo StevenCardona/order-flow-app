@@ -1,5 +1,5 @@
 import type { ClientGender } from '@/persistence/types/constants/client-gender';
-import type { OrderResponseDTO } from '@/application/orders/shared/order.response';
+import type { OrderResponseDTO } from '@/application/orders/shared/order/order.response';
 
 /** Client shape returned to the controller / HTTP client. */
 export interface ClientResponseDTO {

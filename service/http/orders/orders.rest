@@ -1,0 +1,81 @@
+@baseUrl = http://localhost:5500/api/v1
+@token = {{login.response.body.data.accessToken}}
+@orderId = {{createOrder.response.body.data.id}}
+
+### Login (ADMIN or SELLER)
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "webmaster"
+}
+
+### List orders (summary: itemsCount + money fields)
+GET {{baseUrl}}/orders
+Authorization: Bearer {{token}}
+
+### Paginated orders
+GET {{baseUrl}}/orders/paginated?page=1&pageSize=10&orderBy=createdAt&order=desc&status=pending&searchTerm=ORD
+Authorization: Bearer {{token}}
+
+### Get order by id (detail with items + products)
+GET {{baseUrl}}/orders/{{orderId}}
+Authorization: Bearer {{token}}
+
+### Create order with items
+# @name createOrder
+POST {{baseUrl}}/orders
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "idempotencyKey": "demo-order-001",
+  "clientId": "{{clientId}}",
+  "shippingMethodId": "{{shippingMethodId}}",
+  "shippingAddress": "Calle 100 #15-20, Bogotá",
+  "shippingAddressDetails": "Apto 501",
+  "paymentMethod": "cash",
+  "notes": "Llamar antes de entregar",
+  "items": [
+    {
+      "productId": "{{productId}}",
+      "quantity": 2,
+      "observations": "Empaque de regalo"
+    },
+    {
+      "productId": "{{productId2}}",
+      "quantity": 1
+    }
+  ]
+}
+
+### Update order (header + item upsert)
+PATCH {{baseUrl}}/orders/{{orderId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "status": "processing",
+  "items": [
+    {
+      "id": "{{itemId}}",
+      "productId": "{{productId}}",
+      "quantity": 3
+    },
+    {
+      "productId": "{{productId2}}",
+      "quantity": 2
+    }
+  ]
+}
+
+### Cancel order (requires reason)
+PATCH {{baseUrl}}/orders/{{orderId}}/cancel
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "reason": "Cliente canceló el pedido"
+}

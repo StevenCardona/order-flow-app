@@ -7,3 +7,5 @@ export const OrderStatus = {
 } as const;
 
 export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus];
+
+export const ORDER_STATUS_VALUES = new Set(Object.values(OrderStatus));

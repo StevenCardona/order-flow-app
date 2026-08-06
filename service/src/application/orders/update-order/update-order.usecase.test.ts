@@ -1,0 +1,126 @@
+import { AppError, NotFoundError } from '@/infrastructure/errors/app-errors';
+import { createClientRepositoryMock } from '@/application/clients/shared/testing/client.test-helpers';
+import {
+  createProductRepositoryMock,
+  makeProductWithInclude,
+} from '@/application/products/shared/testing/product.test-helpers';
+import {
+  createShippingMethodRepositoryMock,
+  makeShippingMethodWithInclude,
+} from '@/application/shipping-methods/shared/testing/shipping-method.test-helpers';
+import {
+  createOrderRepositoryMock,
+  makeOrderDetail,
+  makeOrderItemDetail,
+} from '../shared/testing/order.test-helpers';
+import { UpdateOrderUseCase } from './update-order.usecase';
+
+jest.mock('../shared/order.events', () => ({
+  notifyOrderStatusChanged: jest.fn(),
+}));
+
+describe('UpdateOrderUseCase', () => {
+  it('upserts items and recalculates totals', async () => {
+    const existing = makeOrderDetail({
+      id: 'order-1',
+      orderNumber: 'ORD-001',
+      clientId: 'client-1',
+      shippingMethodId: 'ship-1',
+      items: [
+        makeOrderItemDetail({ id: 'item-1', orderId: 'order-1', productId: 'prod-1' }),
+        makeOrderItemDetail({ id: 'item-2', orderId: 'order-1', productId: 'prod-2' }),
+      ],
+    });
+
+    const updated = makeOrderDetail({
+      id: 'order-1',
+      orderNumber: 'ORD-001',
+      clientId: 'client-1',
+      status: 'processing',
+    });
+
+    const orderRepository = createOrderRepositoryMock({
+      getById: jest.fn().mockResolvedValue(existing),
+      update: jest.fn().mockResolvedValue(updated),
+    });
+    const productRepository = createProductRepositoryMock({
+      getById: jest.fn().mockResolvedValue(
+        makeProductWithInclude({
+          id: 'prod-1',
+          name: 'Agua',
+          sku: 'SKU-1',
+          categoryId: 'cat-1',
+          price: { toString: () => '10.00' } as never,
+        }),
+      ),
+    });
+    const shippingRepository = createShippingMethodRepositoryMock({
+      getById: jest.fn().mockResolvedValue(
+        makeShippingMethodWithInclude({
+          id: 'ship-1',
+          name: 'Envío',
+          price: { toString: () => '0.00' } as never,
+        }),
+      ),
+    });
+
+    const useCase = new UpdateOrderUseCase(
+      orderRepository,
+      createClientRepositoryMock(),
+      productRepository,
+      shippingRepository,
+    );
+
+    const result = await useCase.execute('order-1', {
+      status: 'processing',
+      items: [
+        { id: 'item-1', productId: 'prod-1', quantity: 3 },
+        { productId: 'prod-1', quantity: 1 },
+      ],
+      updatedBy: 'user-1',
+    });
+
+    expect(orderRepository.update).toHaveBeenCalledWith(
+      'order-1',
+      expect.objectContaining({
+        status: 'processing',
+        items: expect.objectContaining({
+          deleteIds: ['item-2'],
+          update: [expect.objectContaining({ id: 'item-1', quantity: 3 })],
+          create: [expect.objectContaining({ productId: 'prod-1', quantity: 1 })],
+        }),
+      }),
+    );
+    expect(result.status).toBe('processing');
+  });
+
+  it('throws NotFoundError when order is missing', async () => {
+    const useCase = new UpdateOrderUseCase(
+      createOrderRepositoryMock({ getById: jest.fn().mockResolvedValue(null) }),
+      createClientRepositoryMock(),
+      createProductRepositoryMock(),
+      createShippingMethodRepositoryMock(),
+    );
+
+    await expect(
+      useCase.execute('missing', { updatedBy: 'user-1' }),
+    ).rejects.toBeInstanceOf(NotFoundError);
+  });
+
+  it('rejects empty items array', async () => {
+    const useCase = new UpdateOrderUseCase(
+      createOrderRepositoryMock({
+        getById: jest.fn().mockResolvedValue(
+          makeOrderDetail({ id: 'order-1', orderNumber: 'ORD-001', clientId: 'client-1' }),
+        ),
+      }),
+      createClientRepositoryMock(),
+      createProductRepositoryMock(),
+      createShippingMethodRepositoryMock(),
+    );
+
+    await expect(
+      useCase.execute('order-1', { items: [], updatedBy: 'user-1' }),
+    ).rejects.toBeInstanceOf(AppError);
+  });
+});

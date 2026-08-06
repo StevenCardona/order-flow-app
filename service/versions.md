@@ -4,6 +4,20 @@ Newest first. Each entry records what changed in the docs and an API snapshot co
 
 ---
 
+## 2026-08-06b — Steven Cardona
+
+- Mounted `/api/v1/orders` CRUD (list, paginated, get-by-id, create-with-items, update upsert, cancel)
+- Order totals via `order.chart.ts` + `ORDER_TAX_PERCENT` / `ORDER_DISCOUNT_PERCENT` env
+- Docs: README / AGENTS live inventory updated for orders
+
+### API snapshot (as of this version)
+
+- **Live modules:** health, auth/login, auth/users, auth/roles, categories, products, clients, orders, shipping-methods
+- **Orders (ADMIN\|SELLER):** `GET /`, `GET /paginated`, `GET /:id`, `POST /`, `PATCH /:id`, `PATCH /:id/cancel`
+- Prior snapshot retained below for 2026-08-06
+
+---
+
 ## 2026-08-06 — Steven Cardona
 
 - Rewrote README (EN): product, stack, setup, modules/routes inventory

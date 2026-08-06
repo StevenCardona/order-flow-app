@@ -1,8 +1,6 @@
 # Order Flow — Service
 
-Backend API for **Order Flow**: authentication, product catalog, clients, and shipping methods for admin and seller workflows.
-
-Orders exist in the domain/Prisma layer and as shared DTOs; a dedicated orders HTTP module is not mounted yet. Client order history is available via `GET /api/v1/clients/:id/orders`.
+Backend API for **Order Flow**: authentication, product catalog, clients, orders, and shipping methods for admin and seller workflows.
 
 Architecture and coding conventions for adding endpoints live in [`AGENTS.md`](./AGENTS.md). Doc history lives in [`versions.md`](./versions.md).
 
@@ -68,6 +66,7 @@ flowchart LR
 | `/api/v1/categories` | categories | Read: ADMIN \| SELLER · Write: ADMIN |
 | `/api/v1/products` | products | Read: ADMIN \| SELLER · Write: ADMIN · `GET /popular` top-N by order history (Redis-cached when available) |
 | `/api/v1/clients` | clients | All: ADMIN \| SELLER |
+| `/api/v1/orders` | orders | All: ADMIN \| SELLER · create with nested items; cancel via `PATCH /:id/cancel` |
 | `/api/v1/shipping-methods` | shipping-methods | Read: ADMIN \| SELLER · Write: ADMIN |
 
 ### Routes by module
@@ -84,13 +83,11 @@ flowchart LR
 
 **Clients** — `GET /`, `GET /paginated`, `GET /:id`, `GET /:id/orders`, `POST /`, `PATCH /:id`
 
+**Orders** — `GET /`, `GET /paginated`, `GET /:id`, `POST /`, `PATCH /:id`, `PATCH /:id/cancel`
+
 **Shipping methods** — `GET /`, `GET /paginated`, `GET /:id`, `POST /`, `PATCH /:id`
 
-### Not yet exposed as HTTP
-
-- **Orders** (+ order items): domain, Prisma, and shared application mappers exist; no `/api/v1/orders` mount. Order data is returned through client orders only.
-
-Example REST Client files: [`http/`](./http/) (`health`, `auth/login`, `auth/users`, `auth/roles`, `categories`, `products`, `clients`, `shipping-methods`).
+Example REST Client files: [`http/`](./http/) (`health`, `auth/login`, `auth/users`, `auth/roles`, `categories`, `products`, `clients`, `orders`, `shipping-methods`).
 
 ---
 
@@ -113,6 +110,8 @@ Create a `.env` in `service/` (not committed). There is no `.env.example` yet.
 | `REDIS_KEY_PREFIX` | No | `orderflow:` |
 | `CACHE_DEFAULT_TTL_SECONDS` | No | `300` |
 | `POPULAR_PRODUCTS_CACHE_TTL_SECONDS` | No | Falls back to `CACHE_DEFAULT_TTL_SECONDS` |
+| `ORDER_TAX_PERCENT` | No | `19` — IVA applied to (subtotal − discount) |
+| `ORDER_DISCOUNT_PERCENT` | No | `0` — store-wide percent off product subtotal |
 
 ### Commands
 

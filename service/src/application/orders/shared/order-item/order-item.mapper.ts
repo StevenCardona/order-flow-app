@@ -1,5 +1,5 @@
 import type { OrderItemWithAudit } from '@/persistence/repositories/orders/order/order.include';
-import type { OrderItemResponseDTO } from './order-item.response';
+import { OrderItemResponseDTO } from './order-item.response';
 
 /**
  * Maps an order line item to OrderItemResponseDTO.
@@ -20,6 +20,13 @@ export function toOrderItemResponse(item: OrderItemWithAudit): OrderItemResponse
     totalPrice: item.totalPrice.toString(),
     observations: item.observations,
     variants,
+    product: {
+      id: item.product.id,
+      name: item.product.name,
+      sku: item.product.sku,
+      imageUrl: item.product.imageUrl,
+      price: item.product.price.toString(),
+    },
     createdBy: item.createdBy,
     createdByName: item.createdByUser?.username || null,
     createdAt: item.createdAt,

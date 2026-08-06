@@ -9,9 +9,10 @@ Clean Architecture light for Express + Prisma. Follow this file when adding or c
 | Simple admin CRUD | `application/auth/roles/` + `presentation/auth/roles/` |
 | Role-gated read vs admin write | `categories/` or `shipping-methods/` |
 | Pagination | `users/`, `products/`, `clients/`, or `shipping-methods/` |
+| Nested create + paginated list | `orders/` (+ `application/orders/shared/order.chart.ts`) |
 | Nested read + shared sibling DTOs | `clients` (`/:id/orders`) + `application/orders/shared/` |
 
-Live APIs: health, auth/login, auth/users, auth/roles, categories, products (incl. `/popular`), clients, shipping-methods. Full route inventory: [`README.md`](./README.md). Doc history: [`versions.md`](./versions.md).
+Live APIs: health, auth/login, auth/users, auth/roles, categories, products (incl. `/popular`), clients, orders, shipping-methods. Full route inventory: [`README.md`](./README.md). Doc history: [`versions.md`](./versions.md).
 
 ---
 
@@ -116,7 +117,7 @@ For each new resource slice / endpoint set:
 |------|------|-------|
 | Auth users / roles | ADMIN | ADMIN |
 | Categories, products, shipping-methods | ADMIN \| SELLER | ADMIN |
-| Clients (including create/update) | ADMIN \| SELLER | ADMIN \| SELLER |
+| Clients / orders (incl. create/update/cancel) | ADMIN \| SELLER | ADMIN \| SELLER |
 | Login | Public | — |
 
 ---

@@ -57,6 +57,13 @@ export function makeOrderItem(overrides: OrderItemFixture): OrderItemWithAudit {
     updatedAt: overrides.updatedAt ?? null,
     createdByUser: overrides.createdByUser ?? { username: 'admin' },
     updatedByUser: overrides.updatedByUser ?? null,
+    product: overrides.product ?? {
+      id: overrides.productId,
+      name: 'Producto demo',
+      sku: 'SKU-1',
+      imageUrl: null,
+      price: makeDecimal('10.00'),
+    },
   };
 }
 
@@ -82,6 +89,8 @@ export function makeOrder(overrides: OrderFixture): OrderWithItemsInclude {
     updatedAt: overrides.updatedAt ?? null,
     createdByUser: overrides.createdByUser ?? { username: 'admin' },
     updatedByUser: overrides.updatedByUser ?? null,
+    client: overrides.client ?? { id: overrides.clientId, fullName: 'Cliente demo' },
+    shippingMethod: overrides.shippingMethod ?? null,
     items: overrides.items ?? [
       makeOrderItem({ id: 'item-1', orderId: overrides.id, productId: 'prod-1' }),
     ],

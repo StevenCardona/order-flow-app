@@ -1,4 +1,4 @@
-import { toOrderResponse } from '@/application/orders/shared/order.mapper';
+import { toOrderResponse } from '@/application/orders/shared/order/order.mapper';
 import {
   ClientWithInclude,
   ClientWithOrdersInclude,
@@ -36,9 +36,7 @@ export function toClientResponse(client: ClientWithInclude): ClientResponseDTO {
  * @param client - Client row including audit users and related orders.
  * @returns Client response extended with nested order response DTOs (client→orders).
  */
-export function toClientWithOrdersResponse(
-  client: ClientWithOrdersInclude,
-): ClientWithOrdersResponseDTO {
+export function toClientWithOrdersResponse(client: ClientWithOrdersInclude): ClientWithOrdersResponseDTO {
   return {
     ...toClientResponse(client),
     orders: client.orders.map(toOrderResponse),

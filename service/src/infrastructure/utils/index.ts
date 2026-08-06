@@ -1,3 +1,9 @@
+import {
+  ORDER_STATUS_VALUES,
+  OrderStatus,
+  PAYMENT_METHOD_VALUES,
+  PaymentMethod,
+} from '@/persistence/types/constants';
 import { ClientGender } from '@/persistence/types/constants/client-gender';
 
 /**
@@ -57,4 +63,16 @@ export function parseOptionalBoolean(value: unknown): boolean | undefined {
     if (normalized === 'false') return false;
   }
   return undefined;
+}
+
+export function parseOrderStatus(value: unknown): OrderStatus | undefined {
+  return typeof value === 'string' && ORDER_STATUS_VALUES.has(value as OrderStatus)
+    ? (value as OrderStatus)
+    : undefined;
+}
+
+export function parsePaymentMethod(value: unknown): PaymentMethod | undefined {
+  return typeof value === 'string' && PAYMENT_METHOD_VALUES.has(value as PaymentMethod)
+    ? (value as PaymentMethod)
+    : undefined;
 }

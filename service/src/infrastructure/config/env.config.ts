@@ -57,3 +57,15 @@ export const CACHE_DEFAULT_TTL_SECONDS = Number(process.env.CACHE_DEFAULT_TTL_SE
  */
 export const POPULAR_PRODUCTS_CACHE_TTL_SECONDS =
   Number(process.env.POPULAR_PRODUCTS_CACHE_TTL_SECONDS) || CACHE_DEFAULT_TTL_SECONDS;
+
+/**
+ * Store-wide IVA / tax percent applied to (subtotal - discount) when computing order totals.
+ * Defaults to 19 (Colombia IVA).
+ */
+export const ORDER_TAX_PERCENT = Number(process.env.ORDER_TAX_PERCENT) || 19;
+
+/**
+ * Store-wide discount percent applied to the order subtotal (0 = no discount).
+ * Future promo campaigns can raise this (e.g. 10, 20, 30) via `.env`.
+ */
+export const ORDER_DISCOUNT_PERCENT = Number(process.env.ORDER_DISCOUNT_PERCENT) || 0;
