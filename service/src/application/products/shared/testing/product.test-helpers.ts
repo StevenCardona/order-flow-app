@@ -42,6 +42,7 @@ export function createProductRepositoryMock(
     getBySku: jest.fn(),
     getAll: jest.fn(),
     getPaginated: jest.fn(),
+    getMostOrdered: jest.fn(),
     ...overrides,
   };
 }

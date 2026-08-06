@@ -5,6 +5,7 @@ import { GetUsersListUseCase } from '@/application/auth/users/get-users-list/get
 import { GetUsersPaginatedRequest } from '@/application/auth/users/get-users-paginated/get-users-paginated.model';
 import { GetUsersPaginatedUseCase } from '@/application/auth/users/get-users-paginated/get-users-paginated.usecase';
 import { LoginUseCase } from '@/application/auth/users/login/login.usecase';
+import { LogoutUseCase } from '@/application/auth/users/logout/logout.usecase';
 import { UpdateUserUseCase } from '@/application/auth/users/update-user/update-user.usecase';
 import { UpdateUserDTO } from '@/application/auth/users/update-user/update-user.model';
 import { parseOptionalBoolean, parsePositiveInt } from '@/infrastructure/utils';
@@ -17,6 +18,7 @@ export class UsersController {
     private readonly createUserUseCase: CreateUserUseCase,
     private readonly updateUserUseCase: UpdateUserUseCase,
     private readonly loginUseCase: LoginUseCase,
+    private readonly logoutUseCase: LogoutUseCase,
   ) {}
 
   getUsersList = async (req: Request, res: Response, next: NextFunction) => {
@@ -123,6 +125,15 @@ export class UsersController {
         password: req.body.password,
       });
       return res.status(200).json({ success: true, data: result });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  logout = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      await this.logoutUseCase.execute(req.user!.sub);
+      return res.status(200).json({ success: true, message: 'Sesión finalizada.' });
     } catch (error) {
       next(error);
     }

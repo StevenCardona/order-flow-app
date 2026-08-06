@@ -1,5 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
 import { CreateProductUseCase } from '@/application/products/create-product/create-product.usecase';
+import { GetPopularProductsUseCase } from '@/application/products/get-popular-products/get-popular-products.usecase';
 import { GetProductByIdUseCase } from '@/application/products/get-product-by-id/get-product-by-id.usecase';
 import { GetProductListUseCase } from '@/application/products/get-product-list/get-product-list.usecase';
 import { GetProductsPaginatedRequest } from '@/application/products/get-products-paginated/get-products-paginated.model';
@@ -12,6 +13,7 @@ export class ProductsController {
   constructor(
     private readonly getProductListUseCase: GetProductListUseCase,
     private readonly getProductsPaginatedUseCase: GetProductsPaginatedUseCase,
+    private readonly getPopularProductsUseCase: GetPopularProductsUseCase,
     private readonly getProductByIdUseCase: GetProductByIdUseCase,
     private readonly createProductUseCase: CreateProductUseCase,
     private readonly updateProductUseCase: UpdateProductUseCase,
@@ -54,6 +56,17 @@ export class ProductsController {
       }
 
       const result = await this.getProductsPaginatedUseCase.execute(request);
+      return res.status(200).json({ success: true, data: result });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  getPopularProducts = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const result = await this.getPopularProductsUseCase.execute({
+        limit: parsePositiveInt(req.query.limit, 10),
+      });
       return res.status(200).json({ success: true, data: result });
     } catch (error) {
       next(error);

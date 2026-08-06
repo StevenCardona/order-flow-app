@@ -11,6 +11,7 @@ const requireAdmin = [authenticate, authorize(UserRoleName.ADMIN)];
 
 router.get('/', ...requireAuth, productsController.getProductsList);
 router.get('/paginated', ...requireAuth, productsController.getProductsPaginated);
+router.get('/popular', ...requireAuth, productsController.getPopularProducts);
 router.get('/:id', ...requireAuth, productsController.getProductById);
 router.post('/', ...requireAdmin, productsController.createProduct);
 router.patch('/:id', ...requireAdmin, productsController.updateProduct);

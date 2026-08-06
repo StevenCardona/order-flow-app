@@ -38,3 +38,22 @@ export const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '2d';
  * Wire this into Express CORS so browser clients from that origin can call the API.
  */
 export const CORS_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:5173';
+
+/**
+ * Optional Redis connection URL. When empty/unset, the app uses a no-op cache
+ * and continues without caching (reads go straight to the database).
+ */
+export const REDIS_URL = process.env.REDIS_URL?.trim() || '';
+
+/** Prefix applied to all cache keys (default `orderflow:`). */
+export const REDIS_KEY_PREFIX = process.env.REDIS_KEY_PREFIX || 'orderflow:';
+
+/** Default TTL for cache entries in seconds (default 300). */
+export const CACHE_DEFAULT_TTL_SECONDS = Number(process.env.CACHE_DEFAULT_TTL_SECONDS) || 300;
+
+/**
+ * TTL for popular-products cache entries in seconds.
+ * Falls back to {@link CACHE_DEFAULT_TTL_SECONDS}.
+ */
+export const POPULAR_PRODUCTS_CACHE_TTL_SECONDS =
+  Number(process.env.POPULAR_PRODUCTS_CACHE_TTL_SECONDS) || CACHE_DEFAULT_TTL_SECONDS;

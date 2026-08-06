@@ -16,11 +16,13 @@ export function makeUserWithInclude(overrides: UserFixture): UserWithInclude {
     isSystemUser: overrides.isSystemUser ?? false,
     isActive: overrides.isActive ?? true,
     mustChangePassword: overrides.mustChangePassword ?? true,
+    sessionStartedAt: overrides.sessionStartedAt ?? null,
+    sessionEndedAt: overrides.sessionEndedAt ?? null,
     createdBy: overrides.createdBy ?? null,
     createdAt: overrides.createdAt ?? new Date('2026-01-01T00:00:00.000Z'),
     updatedBy: overrides.updatedBy ?? null,
     updatedAt: overrides.updatedAt ?? null,
-    role: overrides.role ?? { name: 'seller' },
+    role: overrides.role ?? { name: 'vendedor' },
     createdByUser: overrides.createdByUser ?? null,
     updatedByUser: overrides.updatedByUser ?? null,
   };
@@ -32,6 +34,8 @@ export function createUserRepositoryMock(
   return {
     create: jest.fn(),
     update: jest.fn(),
+    markSessionStarted: jest.fn(),
+    markSessionEnded: jest.fn(),
     getById: jest.fn(),
     getByEmail: jest.fn(),
     getByUsername: jest.fn(),

@@ -7,6 +7,8 @@ import { UserWithInclude } from '@/persistence/repositories/auth/users/user.incl
 export interface IUserRepository {
   create(data: CreateUserPersistenceDTO): Promise<UserWithInclude>;
   update(id: string, data: UpdateUserDTO): Promise<UserWithInclude>;
+  markSessionStarted(id: string, at: Date): Promise<UserWithInclude>;
+  markSessionEnded(id: string, at: Date): Promise<UserWithInclude>;
 
   getById(id: string): Promise<UserWithInclude | null>;
   getByEmail(email: string): Promise<UserWithInclude | null>;

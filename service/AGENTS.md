@@ -11,7 +11,7 @@ Clean Architecture light for Express + Prisma. Follow this file when adding or c
 | Pagination | `users/`, `products/`, `clients/`, or `shipping-methods/` |
 | Nested read + shared sibling DTOs | `clients` (`/:id/orders`) + `application/orders/shared/` |
 
-Live APIs: health, auth/login, auth/users, auth/roles, categories, products, clients, shipping-methods. Full route inventory: [`README.md`](./README.md). Doc history: [`versions.md`](./versions.md).
+Live APIs: health, auth/login, auth/users, auth/roles, categories, products (incl. `/popular`), clients, shipping-methods. Full route inventory: [`README.md`](./README.md). Doc history: [`versions.md`](./versions.md).
 
 ---
 
@@ -34,13 +34,15 @@ When implementing a new resource or endpoint, read in this order:
 presentation/     HTTP — routes, controllers, composition (manual DI)
 application/      Use cases, input models, mappers/responses, colocated tests
 domain/           Entity interfaces (singular types, Prisma-free)
-infrastructure/   Middleware, errors, JWT/Hash/Token, pagination helpers, seed
+infrastructure/   Middleware, errors, JWT/Hash/Token, pagination helpers, seed,
+                  optional Redis cache (`infrastructure/cache`, `ICacheService`)
                   (NOT repository ports)
 persistence/      Prisma schema/client, includes, ports + repository implementations
 ```
 
 Do not import the Prisma client inside `application/`. Use case code may depend on include/payload types that already live under `persistence/`.
 
+Cache: inject `createCacheService()` from composition; use `CacheKeys.*` for keys; invalidate with `del` / `delByPrefix` from write use cases when needed. Redis is optional (`REDIS_URL`); without it the no-op cache is used.
 ---
 
 ## Naming and paths
@@ -125,7 +127,7 @@ For each new resource slice / endpoint set:
 - Wire repositories or use cases inside route files
 - Skip colocated use-case tests
 - Invent Docker/ESLint/Prettier setup unless asked
-- Assume `ioredis`, `socket.io`, or `pino` are active (declared, not wired)
+- Assume `socket.io` or `pino` are active (declared, not wired)
 
 ---
 

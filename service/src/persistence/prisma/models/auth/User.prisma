@@ -12,6 +12,9 @@ model User {
   isActive            Boolean @default(true) @map("is_active")
   mustChangePassword  Boolean @default(true) @map("must_change_password")
 
+  sessionStartedAt DateTime? @map("session_started_at") @db.Timestamptz(6)
+  sessionEndedAt   DateTime? @map("session_ended_at") @db.Timestamptz(6)
+
   createdBy String?   @map("created_by") @db.Uuid
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedBy String?   @map("updated_by") @db.Uuid

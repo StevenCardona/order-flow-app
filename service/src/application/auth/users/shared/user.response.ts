@@ -11,6 +11,8 @@ export interface UserResponseDTO {
   isSystemUser: boolean;
   isActive: boolean;
   mustChangePassword: boolean;
+  sessionStartedAt: Date | null;
+  sessionEndedAt: Date | null;
 
   createdBy: string | null;
   createdByName: string | null;

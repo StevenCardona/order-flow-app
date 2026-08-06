@@ -32,6 +32,29 @@ export class UserRepository implements IUserRepository {
     return user;
   }
 
+  async markSessionStarted(id: string, at: Date): Promise<UserWithInclude> {
+    return prisma.user.update({
+      where: { id },
+      data: {
+        sessionStartedAt: at,
+        sessionEndedAt: null,
+        updatedAt: new Date(),
+      },
+      include: userInclude,
+    });
+  }
+
+  async markSessionEnded(id: string, at: Date): Promise<UserWithInclude> {
+    return prisma.user.update({
+      where: { id },
+      data: {
+        sessionEndedAt: at,
+        updatedAt: new Date(),
+      },
+      include: userInclude,
+    });
+  }
+
   async getAll(activeOnly = false): Promise<UserWithInclude[]> {
     const users = await prisma.user.findMany({
       where: activeOnly ? { isActive: true } : undefined,

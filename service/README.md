@@ -66,7 +66,7 @@ flowchart LR
 | `/api/v1/auth/users` | users | ADMIN |
 | `/api/v1/auth/roles` | roles | ADMIN |
 | `/api/v1/categories` | categories | Read: ADMIN \| SELLER · Write: ADMIN |
-| `/api/v1/products` | products | Read: ADMIN \| SELLER · Write: ADMIN |
+| `/api/v1/products` | products | Read: ADMIN \| SELLER · Write: ADMIN · `GET /popular` top-N by order history (Redis-cached when available) |
 | `/api/v1/clients` | clients | All: ADMIN \| SELLER |
 | `/api/v1/shipping-methods` | shipping-methods | Read: ADMIN \| SELLER · Write: ADMIN |
 
@@ -80,7 +80,7 @@ flowchart LR
 
 **Categories** — `GET /`, `GET /:id`, `POST /`, `PATCH /:id`
 
-**Products** — `GET /paginated`, `GET /:id`, `POST /`, `PATCH /:id`
+**Products** — `GET /`, `GET /paginated`, `GET /popular`, `GET /:id`, `POST /`, `PATCH /:id`
 
 **Clients** — `GET /`, `GET /paginated`, `GET /:id`, `GET /:id/orders`, `POST /`, `PATCH /:id`
 
@@ -109,6 +109,10 @@ Create a `.env` in `service/` (not committed). There is no `.env.example` yet.
 | `PORT` | No | `5500` |
 | `NODE_ENV` | No | `development` |
 | `CORS_ORIGIN` | No | `http://localhost:5173` |
+| `REDIS_URL` | No | e.g. `redis://127.0.0.1:6379`. When unset/unreachable, cache is disabled and the API still serves from DB |
+| `REDIS_KEY_PREFIX` | No | `orderflow:` |
+| `CACHE_DEFAULT_TTL_SECONDS` | No | `300` |
+| `POPULAR_PRODUCTS_CACHE_TTL_SECONDS` | No | Falls back to `CACHE_DEFAULT_TTL_SECONDS` |
 
 ### Commands
 
@@ -146,9 +150,11 @@ Rate limits: general API `100` req / 15 min on `/api/`; login `10` / 15 min.
 
 ## Dependencies
 
-**Runtime (in use):** Express, Prisma client + pg adapter, bcrypt, cors, dotenv, helmet, express-rate-limit, jsonwebtoken, zod.
+**Runtime (in use):** Express, Prisma client + pg adapter, bcrypt, cors, dotenv, helmet, express-rate-limit, jsonwebtoken, zod, ioredis (optional cache via `REDIS_URL`).
 
-**Declared but not wired in `src/` yet:** `ioredis`, `socket.io`, `pino` / `pino-http` (do not assume Redis, websockets, or structured logging are active).
+**Declared but not wired in `src/` yet:** `socket.io`, `pino` / `pino-http` (do not assume websockets or structured logging are active).
+
+**Cache:** `src/infrastructure/cache/` — `ICacheService` + Redis/no-op. First consumer: `GET /api/v1/products/popular`.
 
 **Dev:** TypeScript, tsx, tsc-alias, Prisma CLI, Jest, SWC, supertest, type packages.
 

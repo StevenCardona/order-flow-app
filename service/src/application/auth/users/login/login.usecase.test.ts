@@ -21,6 +21,13 @@ jest.mock('@/infrastructure/services/jwt.service', () => ({
   },
 }));
 
+jest.mock('../shared/user-session.events', () => ({
+  notifySellerSessionStarted: jest.fn(),
+  notifySellerSessionEnded: jest.fn(),
+}));
+
+import { notifySellerSessionStarted } from '../shared/user-session.events';
+
 describe('LoginUseCase', () => {
   const user = makeUserWithInclude({
     id: 'user-1',
@@ -29,7 +36,7 @@ describe('LoginUseCase', () => {
     fullName: 'John Doe',
     passwordHash: 'hashed',
     roleId: 'role-seller',
-    role: { name: 'seller' },
+    role: { name: 'vendedor' },
     mustChangePassword: true,
   });
 
@@ -41,6 +48,7 @@ describe('LoginUseCase', () => {
   it('returns authenticate user with token when credentials are valid', async () => {
     const repository = createUserRepositoryMock({
       getByEmail: jest.fn().mockResolvedValue(user),
+      markSessionStarted: jest.fn().mockResolvedValue(user),
     });
     (HashService.compare as jest.Mock).mockResolvedValue(true);
 
@@ -51,11 +59,13 @@ describe('LoginUseCase', () => {
     });
 
     expect(HashService.compare).toHaveBeenCalledWith('123456789', 'hashed');
+    expect(repository.markSessionStarted).toHaveBeenCalledWith('user-1', expect.any(Date));
+    expect(notifySellerSessionStarted).toHaveBeenCalledWith(user, expect.any(Date));
     expect(JwtService.sign).toHaveBeenCalledWith({
       sub: 'user-1',
       email: 'jdoe@example.com',
       username: 'jdoe',
-      role: 'seller',
+      role: 'vendedor',
     });
     expect(result).toEqual({
       token: 'jwt-token',
@@ -64,7 +74,7 @@ describe('LoginUseCase', () => {
       email: 'jdoe@example.com',
       fullName: 'John Doe',
       roleId: 'role-seller',
-      roleName: 'seller',
+      roleName: 'vendedor',
       mustChangePassword: true,
     });
   });
@@ -79,6 +89,7 @@ describe('LoginUseCase', () => {
     await expect(
       useCase.execute({ email: 'missing@example.com', password: 'x' }),
     ).rejects.toBeInstanceOf(UnauthorizedError);
+    expect(repository.markSessionStarted).not.toHaveBeenCalled();
   });
 
   it('throws UnauthorizedError when the user is inactive', async () => {
@@ -104,5 +115,6 @@ describe('LoginUseCase', () => {
     await expect(
       useCase.execute({ email: user.email, password: 'wrong' }),
     ).rejects.toBeInstanceOf(UnauthorizedError);
+    expect(repository.markSessionStarted).not.toHaveBeenCalled();
   });
 });

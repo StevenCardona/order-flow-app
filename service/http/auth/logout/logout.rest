@@ -1,0 +1,6 @@
+@baseUrl = http://localhost:3000/api/v1/auth/logout
+@token = {{login.response.body.data.token}}
+
+### Logout
+POST {{baseUrl}}
+Authorization: Bearer {{token}}

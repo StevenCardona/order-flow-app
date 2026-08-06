@@ -1,3 +1,4 @@
+import { notifySellerSessionStarted } from '../shared/user-session.events';
 import { AuthenticateUser } from './authenticate-user.model';
 import { LoginUserDTO } from './login.model';
 import { UnauthorizedError } from '@/infrastructure/errors/app-errors';
@@ -10,6 +11,7 @@ export class LoginUseCase {
 
   /**
    * Authenticates a user by email and password, returning a JWT and profile payload.
+   * Also records session start and notifies admins when a seller enters the portal.
    * @param data - Incoming login credentials from the API.
    * @returns Authenticated user payload including JWT token.
    */
@@ -27,6 +29,11 @@ export class LoginUseCase {
     if (!isPasswordValid) {
       throw new UnauthorizedError('Credenciales inválidas.');
     }
+
+    // Create event for session start and notify admins
+    const sessionStartedAt = new Date();
+    await this.repository.markSessionStarted(user.id, sessionStartedAt);
+    notifySellerSessionStarted(user, sessionStartedAt);
 
     // Issue a JWT with the authenticated user's claims.
     const token = JwtService.sign({

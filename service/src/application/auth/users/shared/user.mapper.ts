@@ -20,6 +20,8 @@ export function toUserResponse(user: UserWithInclude): UserResponseDTO {
     isSystemUser: user.isSystemUser,
     isActive: user.isActive,
     mustChangePassword: user.mustChangePassword,
+    sessionStartedAt: user.sessionStartedAt,
+    sessionEndedAt: user.sessionEndedAt,
     createdBy: user.createdBy,
     createdByName: user.createdByUser?.username || null,
     createdAt: user.createdAt,

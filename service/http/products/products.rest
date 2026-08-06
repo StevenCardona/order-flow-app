@@ -7,6 +7,10 @@
 GET {{baseUrl}}?isActive=true
 Authorization: Bearer {{token}}
 
+### Popular products — top N by distinct orders then units (admin or seller)
+GET {{baseUrl}}/popular?limit=10
+Authorization: Bearer {{token}}
+
 ### Paginated products (admin or seller)
 GET {{baseUrl}}/paginated?page=1&pageSize=10&order=asc&orderBy=name&searchTerm=&categoryId={{categoryId}}&isActive=true
 Authorization: Bearer {{token}}

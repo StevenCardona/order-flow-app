@@ -10,6 +10,8 @@ export interface User {
   isSystemUser: boolean;
   isActive: boolean;
   mustChangePassword: boolean;
+  sessionStartedAt: Date | null;
+  sessionEndedAt: Date | null;
   createdBy: string | null;
   createdAt: Date;
   updatedBy: string | null;
