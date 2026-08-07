@@ -1,6 +1,5 @@
-import { IProductRepository } from '@/persistence/types/interfaces/products/iproduct.repository';
-import { toProductResponse } from '../shared/product.mapper';
-import { ProductResponseDTO } from '../shared/product.response';
+import type { Product } from '@/domain/products/product.entity';
+import { IProductRepository } from '@/infrastructure/ports';
 
 export class GetProductListUseCase {
   constructor(private readonly repository: IProductRepository) {}
@@ -8,12 +7,9 @@ export class GetProductListUseCase {
   /**
    * Lists all products, optionally filtered to active ones.
    * @param activeOnly - When true, returns only active products
-   * @returns Array of product response DTOs
+   * @returns Array of products with includes loaded
    */
-  async execute(activeOnly = false): Promise<ProductResponseDTO[]> {
-    // Load products
-    const products = await this.repository.getAll(activeOnly);
-    // Map to response DTOs
-    return products.map(toProductResponse);
+  async execute(activeOnly = false): Promise<Product[]> {
+    return this.repository.getAll(activeOnly);
   }
 }

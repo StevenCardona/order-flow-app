@@ -1,6 +1,6 @@
 import { notifySellerSessionEnded } from '../shared/user-session.events';
-import { NotFoundError } from '@/infrastructure/errors/app-errors';
-import { IUserRepository } from '@/persistence/types/interfaces/auth/iuser.repository';
+import { NotFoundError } from '@/infrastructure/errors';
+import { IUserRepository } from '@/infrastructure/ports';
 
 export class LogoutUseCase {
   constructor(private readonly repository: IUserRepository) {}

@@ -1,14 +1,9 @@
-import { ProductWithInclude } from '@/persistence/repositories/products/product/product.include';
-import { IProductRepository } from '@/persistence/types/interfaces/products/iproduct.repository';
+import type { Product } from '@/domain/products/product.entity';
+import { IProductRepository } from '@/infrastructure/ports';
 
-type ProductFixture = Partial<ProductWithInclude> &
-  Pick<ProductWithInclude, 'id' | 'name' | 'sku' | 'categoryId'>;
+type ProductFixture = Partial<Product> & Pick<Product, 'id' | 'name' | 'sku' | 'categoryId'>;
 
-function makeDecimal(value: string): ProductWithInclude['price'] {
-  return { toString: () => value } as ProductWithInclude['price'];
-}
-
-export function makeProductWithInclude(overrides: ProductFixture): ProductWithInclude {
+export function makeProductWithInclude(overrides: ProductFixture): Product {
   return {
     id: overrides.id,
     categoryId: overrides.categoryId,
@@ -16,7 +11,7 @@ export function makeProductWithInclude(overrides: ProductFixture): ProductWithIn
     description: overrides.description ?? null,
     sku: overrides.sku,
     stock: overrides.stock ?? 0,
-    price: overrides.price ?? makeDecimal('10.00'),
+    price: overrides.price ?? '10.00',
     comparedPrice: overrides.comparedPrice ?? null,
     weight: overrides.weight ?? null,
     isFragile: overrides.isFragile ?? false,

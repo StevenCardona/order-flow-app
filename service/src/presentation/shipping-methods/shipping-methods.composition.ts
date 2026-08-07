@@ -3,7 +3,7 @@ import { GetShippingMethodByIdUseCase } from '@/application/shipping-methods/get
 import { GetShippingMethodListUseCase } from '@/application/shipping-methods/get-shipping-method-list/get-shipping-method-list.usecase';
 import { GetShippingMethodsPaginatedUseCase } from '@/application/shipping-methods/get-shipping-methods-paginated/get-shipping-methods-paginated.usecase';
 import { UpdateShippingMethodUseCase } from '@/application/shipping-methods/update-shipping-method/update-shipping-method.usecase';
-import { ShippingMethodRepository } from '@/persistence/repositories/shipping/shipping-method/shipping-method.repository';
+import { ShippingMethodRepository } from '@/persistence/repositories/shipping-methods/shipping-method.repository';
 import { ShippingMethodsController } from './shipping-methods.controller';
 
 const shippingMethodRepository = new ShippingMethodRepository();

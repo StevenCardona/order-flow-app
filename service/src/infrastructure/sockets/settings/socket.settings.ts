@@ -1,4 +1,4 @@
-import { CORS_ORIGIN } from '@/infrastructure/config/env.config';
+import { CORS_ORIGIN } from '@/infrastructure/config';
 
 export const SOCKET_SETTINGS = {
   path: '/socket.io',

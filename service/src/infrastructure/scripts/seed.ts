@@ -1,4 +1,4 @@
-import { HashService } from '@/infrastructure/services/hash.service';
+import { HashService } from '@/infrastructure/auth';
 import { prisma } from '@/persistence/prisma/config/prisma';
 import {
   ClientGender,

@@ -2,7 +2,7 @@ import {
   emitOrderCreated,
   emitOrderStatusChanged,
 } from '@/infrastructure/sockets';
-import type { OrderStatus } from '@/persistence/types/constants/order-status';
+import type { OrderStatus } from '@/domain/orders/order.constants';
 
 /** Minimal order shape required to emit socket notifications. */
 export type OrderEventSource = {

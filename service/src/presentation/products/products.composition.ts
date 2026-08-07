@@ -5,8 +5,8 @@ import { GetProductListUseCase } from '@/application/products/get-product-list/g
 import { GetProductsPaginatedUseCase } from '@/application/products/get-products-paginated/get-products-paginated.usecase';
 import { UpdateProductUseCase } from '@/application/products/update-product/update-product.usecase';
 import { createCacheService } from '@/infrastructure/cache';
-import { CategoryRepository } from '@/persistence/repositories/categories/category/category.repository';
-import { ProductRepository } from '@/persistence/repositories/products/product/product.repository';
+import { CategoryRepository } from '@/persistence/repositories/categories/category.repository';
+import { ProductRepository } from '@/persistence/repositories/products/product.repository';
 import { ProductsController } from './products.controller';
 
 const productRepository = new ProductRepository();

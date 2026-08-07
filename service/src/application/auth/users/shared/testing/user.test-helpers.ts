@@ -1,9 +1,9 @@
-import { UserWithInclude } from '@/persistence/repositories/auth/users/user.include';
-import { IUserRepository } from '@/persistence/types/interfaces/auth/iuser.repository';
+import type { User } from '@/domain/auth/users/user.entity';
+import { IUserRepository } from '@/infrastructure/ports';
 
-type UserFixture = Partial<UserWithInclude> & Pick<UserWithInclude, 'id' | 'username' | 'email'>;
+type UserFixture = Partial<User> & Pick<User, 'id' | 'username' | 'email'>;
 
-export function makeUserWithInclude(overrides: UserFixture): UserWithInclude {
+export function makeUserWithInclude(overrides: UserFixture): User {
   return {
     id: overrides.id,
     username: overrides.username,

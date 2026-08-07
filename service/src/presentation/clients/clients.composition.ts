@@ -4,7 +4,7 @@ import { GetClientListUseCase } from '@/application/clients/get-client-list/get-
 import { GetClientOrdersUseCase } from '@/application/clients/get-client-orders/get-client-orders.usecase';
 import { GetClientsPaginatedUseCase } from '@/application/clients/get-clients-paginated/get-clients-paginated.usecase';
 import { UpdateClientUseCase } from '@/application/clients/update-client/update-client.usecase';
-import { ClientRepository } from '@/persistence/repositories/clients/client/client.repository';
+import { ClientRepository } from '@/persistence/repositories/clients/client.repository';
 import { ClientsController } from './clients.controller';
 
 const clientRepository = new ClientRepository();

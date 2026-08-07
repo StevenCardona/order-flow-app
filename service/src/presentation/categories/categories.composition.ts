@@ -2,7 +2,7 @@ import { CreateCategoryUseCase } from '@/application/categories/create-category/
 import { GetCategoryByIdUseCase } from '@/application/categories/get-category-by-id/get-category-by-id.usecase';
 import { GetCategoryListUseCase } from '@/application/categories/get-category-list/get-category-list.usecase';
 import { UpdateCategoryUseCase } from '@/application/categories/update-category/update-category.usecase';
-import { CategoryRepository } from '@/persistence/repositories/categories/category/category.repository';
+import { CategoryRepository } from '@/persistence/repositories/categories/category.repository';
 import { CategoriesController } from './categories.controller';
 
 const categoryRepository = new CategoryRepository();

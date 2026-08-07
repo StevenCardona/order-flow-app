@@ -1,5 +1,5 @@
 import { PrismaPg } from '@prisma/adapter-pg';
-import { DATABASE_URL, NODE_ENV } from '@/infrastructure/config/env.config';
+import { DATABASE_URL, NODE_ENV } from '@/infrastructure/config';
 import { PrismaClient } from '@/persistence/prisma/generated/prisma/client';
 
 const globalForPrisma = globalThis as unknown as {

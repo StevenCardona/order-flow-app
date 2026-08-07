@@ -2,9 +2,12 @@ import { NextFunction, Request, Response } from 'express';
 import { CreateCategoryUseCase } from '@/application/categories/create-category/create-category.usecase';
 import { GetCategoryByIdUseCase } from '@/application/categories/get-category-by-id/get-category-by-id.usecase';
 import { GetCategoryListUseCase } from '@/application/categories/get-category-list/get-category-list.usecase';
-import { UpdateCategoryDTO } from '@/application/categories/update-category/update-category.model';
 import { UpdateCategoryUseCase } from '@/application/categories/update-category/update-category.usecase';
-import { parseOptionalBoolean } from '@/infrastructure/utils';
+import { toCategoryResponse } from './output/category.mapper';
+import { createCategoryRequest } from './request/create-category.request';
+import { getCategoriesListRequest } from './request/get-categories-list.request';
+import { getCategoryByIdRequest } from './request/get-category-by-id.request';
+import { updateCategoryRequest } from './request/update-category.request';
 
 export class CategoriesController {
   constructor(
@@ -16,9 +19,10 @@ export class CategoriesController {
 
   getCategoriesList = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const activeOnly = parseOptionalBoolean(req.query.isActive) === true;
+      const activeOnly = getCategoriesListRequest(req);
       const result = await this.getCategoryListUseCase.execute(activeOnly);
-      return res.status(200).json({ success: true, data: result });
+      const data = result.map(toCategoryResponse);
+      return res.status(200).json({ success: true, data });
     } catch (error) {
       next(error);
     }
@@ -26,9 +30,10 @@ export class CategoriesController {
 
   getCategoryById = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const id = String(req.params.id);
+      const id = getCategoryByIdRequest(req);
       const result = await this.getCategoryByIdUseCase.execute(id);
-      return res.status(200).json({ success: true, data: result });
+      const data = toCategoryResponse(result);
+      return res.status(200).json({ success: true, data });
     } catch (error) {
       next(error);
     }
@@ -36,15 +41,10 @@ export class CategoriesController {
 
   createCategory = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const result = await this.createCategoryUseCase.execute({
-        name: req.body.name,
-        description: req.body.description ?? null,
-        color: req.body.color ?? null,
-        icon: req.body.icon ?? null,
-        imageUrl: req.body.imageUrl ?? null,
-        createdBy: req.user!.sub,
-      });
-      return res.status(201).json({ success: true, data: result });
+      const request = createCategoryRequest(req);
+      const result = await this.createCategoryUseCase.execute(request);
+      const data = toCategoryResponse(result);
+      return res.status(201).json({ success: true, data });
     } catch (error) {
       next(error);
     }
@@ -52,32 +52,10 @@ export class CategoriesController {
 
   updateCategory = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const id = String(req.params.id);
-      const payload: UpdateCategoryDTO = {
-        updatedBy: req.user?.sub ?? null,
-      };
-
-      if (req.body.name !== undefined) {
-        payload.name = req.body.name;
-      }
-      if (req.body.description !== undefined) {
-        payload.description = req.body.description ?? null;
-      }
-      if (req.body.color !== undefined) {
-        payload.color = req.body.color ?? null;
-      }
-      if (req.body.icon !== undefined) {
-        payload.icon = req.body.icon ?? null;
-      }
-      if (req.body.imageUrl !== undefined) {
-        payload.imageUrl = req.body.imageUrl ?? null;
-      }
-      if (req.body.isActive !== undefined) {
-        payload.isActive = req.body.isActive;
-      }
-
+      const { id, payload } = updateCategoryRequest(req);
       const result = await this.updateCategoryUseCase.execute(id, payload);
-      return res.status(200).json({ success: true, data: result });
+      const data = toCategoryResponse(result);
+      return res.status(200).json({ success: true, data });
     } catch (error) {
       next(error);
     }

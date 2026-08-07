@@ -1,7 +1,6 @@
-import { NotFoundError } from '@/infrastructure/errors/app-errors';
-import { IProductRepository } from '@/persistence/types/interfaces/products/iproduct.repository';
-import { toProductResponse } from '../shared/product.mapper';
-import { ProductResponseDTO } from '../shared/product.response';
+import { NotFoundError } from '@/infrastructure/errors';
+import type { Product } from '@/domain/products/product.entity';
+import { IProductRepository } from '@/infrastructure/ports';
 
 export class GetProductByIdUseCase {
   constructor(private readonly repository: IProductRepository) {}
@@ -9,9 +8,9 @@ export class GetProductByIdUseCase {
   /**
    * Retrieves a product by ID.
    * @param id - Product ID
-   * @returns Product response DTO
+   * @returns Product with includes loaded
    */
-  async execute(id: string): Promise<ProductResponseDTO> {
+  async execute(id: string): Promise<Product> {
     // Load product
     const product = await this.repository.getById(id);
 
@@ -20,7 +19,6 @@ export class GetProductByIdUseCase {
       throw new NotFoundError('No se encontró el producto.');
     }
 
-    // Map to response DTO
-    return toProductResponse(product);
+    return product;
   }
 }

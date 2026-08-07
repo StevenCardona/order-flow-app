@@ -2,13 +2,18 @@ import { NextFunction, Request, Response } from 'express';
 import { CreateUserUseCase } from '@/application/auth/users/create-user/create-user.usecase';
 import { GetUserByIdUseCase } from '@/application/auth/users/get-user-by-id/get-user-by-id.usecase';
 import { GetUsersListUseCase } from '@/application/auth/users/get-users-list/get-users-list.usecase';
-import { GetUsersPaginatedRequest } from '@/application/auth/users/get-users-paginated/get-users-paginated.model';
 import { GetUsersPaginatedUseCase } from '@/application/auth/users/get-users-paginated/get-users-paginated.usecase';
 import { LoginUseCase } from '@/application/auth/users/login/login.usecase';
 import { LogoutUseCase } from '@/application/auth/users/logout/logout.usecase';
 import { UpdateUserUseCase } from '@/application/auth/users/update-user/update-user.usecase';
-import { UpdateUserDTO } from '@/application/auth/users/update-user/update-user.model';
-import { parseOptionalBoolean, parsePositiveInt } from '@/infrastructure/utils';
+import { toUserResponse } from './output/user.mapper';
+import { createUserRequest } from './request/create-user.request';
+import { getUserByIdRequest } from './request/get-user-by-id.request';
+import { getUsersListRequest } from './request/get-users-list.request';
+import { getUsersPaginatedRequest } from './request/get-users-paginated.request';
+import { loginRequest } from './request/login.request';
+import { logoutRequest } from './request/logout.request';
+import { updateUserRequest } from './request/update-user.request';
 
 export class UsersController {
   constructor(
@@ -23,9 +28,10 @@ export class UsersController {
 
   getUsersList = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const activeOnly = parseOptionalBoolean(req.query.isActive) === true;
+      const activeOnly = getUsersListRequest(req);
       const result = await this.getUsersListUseCase.execute(activeOnly);
-      return res.status(200).json({ success: true, data: result });
+      const data = result.map(toUserResponse);
+      return res.status(200).json({ success: true, data });
     } catch (error) {
       next(error);
     }
@@ -33,29 +39,10 @@ export class UsersController {
 
   getUsersPaginated = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const isActive = parseOptionalBoolean(req.query.isActive);
-      const mustChangePassword = parseOptionalBoolean(req.query.mustChangePassword);
-
-      const request: GetUsersPaginatedRequest = {
-        page: parsePositiveInt(req.query.page, 1),
-        pageSize: parsePositiveInt(req.query.pageSize, 10),
-        order: req.query.order === 'asc' || req.query.order === 'desc' ? req.query.order : undefined,
-        orderBy: typeof req.query.orderBy === 'string' ? req.query.orderBy : undefined,
-        searchTerm: typeof req.query.searchTerm === 'string' ? req.query.searchTerm : undefined,
-      };
-
-      if (isActive !== undefined || mustChangePassword !== undefined) {
-        request.filters = {};
-        if (isActive !== undefined) {
-          request.filters.isActive = isActive;
-        }
-        if (mustChangePassword !== undefined) {
-          request.filters.mustChangePassword = mustChangePassword;
-        }
-      }
-
+      const request = getUsersPaginatedRequest(req);
       const result = await this.getUsersPaginatedUseCase.execute(request);
-      return res.status(200).json({ success: true, data: result });
+      const data = { ...result, data: result.data.map(toUserResponse) };
+      return res.status(200).json({ success: true, data });
     } catch (error) {
       next(error);
     }
@@ -63,9 +50,10 @@ export class UsersController {
 
   getUserById = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const id = String(req.params.id);
+      const id = getUserByIdRequest(req);
       const result = await this.getUserByIdUseCase.execute(id);
-      return res.status(200).json({ success: true, data: result });
+      const data = toUserResponse(result);
+      return res.status(200).json({ success: true, data });
     } catch (error) {
       next(error);
     }
@@ -73,16 +61,10 @@ export class UsersController {
 
   createUser = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const result = await this.createUserUseCase.execute({
-        username: req.body.username,
-        email: req.body.email,
-        document: req.body.document,
-        fullName: req.body.fullName,
-        cellphone: req.body.cellphone ?? null,
-        roleId: req.body.roleId,
-        createdBy: req.user?.sub ?? null,
-      });
-      return res.status(201).json({ success: true, data: result });
+      const request = createUserRequest(req);
+      const result = await this.createUserUseCase.execute(request);
+      const data = toUserResponse(result);
+      return res.status(201).json({ success: true, data });
     } catch (error) {
       next(error);
     }
@@ -90,29 +72,10 @@ export class UsersController {
 
   updateUser = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const id = String(req.params.id);
-      const payload: UpdateUserDTO = {
-        updatedBy: req.user?.sub ?? null,
-      };
-
-      if (req.body.fullName !== undefined) {
-        payload.fullName = req.body.fullName;
-      }
-      if (req.body.cellphone !== undefined) {
-        payload.cellphone = req.body.cellphone ?? null;
-      }
-      if (req.body.roleId !== undefined) {
-        payload.roleId = req.body.roleId;
-      }
-      if (req.body.isActive !== undefined) {
-        payload.isActive = req.body.isActive;
-      }
-      if (req.body.mustChangePassword !== undefined) {
-        payload.mustChangePassword = req.body.mustChangePassword;
-      }
-
+      const { id, payload } = updateUserRequest(req);
       const result = await this.updateUserUseCase.execute(id, payload);
-      return res.status(200).json({ success: true, data: result });
+      const data = toUserResponse(result);
+      return res.status(200).json({ success: true, data });
     } catch (error) {
       next(error);
     }
@@ -120,11 +83,9 @@ export class UsersController {
 
   login = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const result = await this.loginUseCase.execute({
-        email: req.body.email,
-        password: req.body.password,
-      });
-      return res.status(200).json({ success: true, data: result });
+      const request = loginRequest(req);
+      const data = await this.loginUseCase.execute(request);
+      return res.status(200).json({ success: true, data });
     } catch (error) {
       next(error);
     }
@@ -132,8 +93,10 @@ export class UsersController {
 
   logout = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      await this.logoutUseCase.execute(req.user!.sub);
-      return res.status(200).json({ success: true, message: 'Sesión finalizada.' });
+      const userId = logoutRequest(req);
+      await this.logoutUseCase.execute(userId);
+      const message = 'Sesión finalizada.';
+      return res.status(200).json({ success: true, message });
     } catch (error) {
       next(error);
     }

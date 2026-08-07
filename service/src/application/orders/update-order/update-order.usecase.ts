@@ -1,18 +1,19 @@
-import { AppError, NotFoundError } from '@/infrastructure/errors/app-errors';
-import { IClientRepository } from '@/persistence/types/interfaces/clients/iclient.repository';
-import { IOrderRepository } from '@/persistence/types/interfaces/orders/iorder.repository';
-import { IProductRepository } from '@/persistence/types/interfaces/products/iproduct.repository';
-import { IShippingMethodRepository } from '@/persistence/types/interfaces/shipping/ishipping-method.repository';
-import { calculateLineTotal, calculateOrderTotals } from '../shared/order.chart';
-import { notifyOrderStatusChanged } from '../shared/order.events';
-import { toOrderResponse } from '../shared/order/order.mapper';
-import { OrderResponseDTO } from '../shared/order/order.response';
+import { AppError, NotFoundError } from '@/infrastructure/errors';
+import { IClientRepository, IOrderRepository, IProductRepository, IShippingMethodRepository } from '@/infrastructure/ports';
+import type { Order } from '@/domain/orders/order.entity';
+import { OrderStatus } from '@/domain/orders/order.constants';
 import {
-  UpdateOrderDTO,
-  UpdateOrderItemCreatePersist,
-  UpdateOrderItemUpdatePersist,
-  UpdateOrderPersistDTO,
-} from './update-order.model';
+  canTransitionOrderStatus,
+  invalidOrderStatusTransitionMessage,
+} from '@/domain/orders/order.transitions';
+import { calculateLineTotal, calculateOrderTotals } from '../shared/calculations';
+import { notifyOrderStatusChanged } from '../shared/order.events';
+import type {
+  UpdateOrderItemCreatePayload,
+  UpdateOrderItemUpdatePayload,
+  UpdateOrderPayload,
+} from '@/persistence/repositories/orders/types/payload/order.payload';
+import { UpdateOrderDTO } from './update-order.model';
 
 export class UpdateOrderUseCase {
   constructor(
@@ -27,16 +28,28 @@ export class UpdateOrderUseCase {
    * When `items` is provided: update by id, create without id, delete missing ids.
    * Recalculates totals from current product prices when items change (or shipping/client affects shipping).
    */
-  async execute(id: string, data: UpdateOrderDTO): Promise<OrderResponseDTO> {
+  async execute(id: string, data: UpdateOrderDTO): Promise<Order> {
     const existing = await this.orderRepository.getById(id);
     if (!existing) {
-      throw new NotFoundError('No se encontró el pedido.');
+      throw new NotFoundError('No se encontrÃ³ el pedido.');
+    }
+
+    if (existing.status === OrderStatus.CANCELLED) {
+      throw new AppError('No se puede modificar un pedido cancelado.');
+    }
+
+    if (data.status !== undefined && data.status !== existing.status) {
+      if (!canTransitionOrderStatus(existing.status, data.status)) {
+        throw new AppError(
+          invalidOrderStatusTransitionMessage(existing.status, data.status),
+        );
+      }
     }
 
     if (data.clientId !== undefined) {
       const client = await this.clientRepository.getById(data.clientId);
       if (!client) {
-        throw new NotFoundError('No se encontró el cliente.');
+        throw new NotFoundError('No se encontrÃ³ el cliente.');
       }
     }
 
@@ -47,12 +60,12 @@ export class UpdateOrderUseCase {
     if (shippingMethodId) {
       const shipping = await this.shippingMethodRepository.getById(shippingMethodId);
       if (!shipping) {
-        throw new NotFoundError('No se encontró el método de envío.');
+        throw new NotFoundError('No se encontrÃ³ el mÃ©todo de envÃ­o.');
       }
-      shippingPrice = Number(shipping.price.toString());
+      shippingPrice = Number(shipping.price);
     }
 
-    const persist: UpdateOrderPersistDTO = {
+    const persist: UpdateOrderPayload = {
       updatedBy: data.updatedBy,
     };
 
@@ -60,7 +73,7 @@ export class UpdateOrderUseCase {
     if (data.shippingMethodId !== undefined) persist.shippingMethodId = data.shippingMethodId;
     if (data.shippingAddress !== undefined) {
       if (!data.shippingAddress.trim()) {
-        throw new AppError('La dirección de envío es obligatoria.');
+        throw new AppError('La direcciÃ³n de envÃ­o es obligatoria.');
       }
       persist.shippingAddress = data.shippingAddress.trim();
     }
@@ -76,17 +89,18 @@ export class UpdateOrderUseCase {
         throw new AppError('El pedido debe incluir al menos un producto.');
       }
 
-      const existingIds = new Set(existing.items.map((item) => item.id));
+      const existingItems = existing.items ?? [];
+      const existingIds = new Set(existingItems.map((item) => item.id));
       const payloadIds = new Set(data.items.filter((item) => item.id).map((item) => item.id as string));
 
       for (const itemId of payloadIds) {
         if (!existingIds.has(itemId)) {
-          throw new AppError(`El ítem ${itemId} no pertenece a este pedido.`);
+          throw new AppError(`El Ã­tem ${itemId} no pertenece a este pedido.`);
         }
       }
 
-      const create: UpdateOrderItemCreatePersist[] = [];
-      const update: UpdateOrderItemUpdatePersist[] = [];
+      const create: UpdateOrderItemCreatePayload[] = [];
+      const update: UpdateOrderItemUpdatePayload[] = [];
 
       for (const line of data.items) {
         if (!Number.isInteger(line.quantity) || line.quantity < 1) {
@@ -95,13 +109,13 @@ export class UpdateOrderUseCase {
 
         const product = await this.productRepository.getById(line.productId);
         if (!product) {
-          throw new NotFoundError(`No se encontró el producto ${line.productId}.`);
+          throw new NotFoundError(`No se encontrÃ³ el producto ${line.productId}.`);
         }
         if (!product.isActive) {
-          throw new AppError(`El producto ${product.name} no está activo.`);
+          throw new AppError(`El producto ${product.name} no estÃ¡ activo.`);
         }
 
-        const unitPrice = Number(product.price.toString());
+        const unitPrice = Number(product.price);
         const totalPrice = calculateLineTotal(unitPrice, line.quantity);
 
         if (line.id) {
@@ -128,7 +142,7 @@ export class UpdateOrderUseCase {
         }
       }
 
-      const deleteIds = existing.items.filter((item) => !payloadIds.has(item.id)).map((item) => item.id);
+      const deleteIds = existingItems.filter((item) => !payloadIds.has(item.id)).map((item) => item.id);
 
       const pricedLines = [...update, ...create].map((item) => ({
         quantity: item.quantity,
@@ -138,10 +152,10 @@ export class UpdateOrderUseCase {
       persist.items = { create, update, deleteIds };
       persist.totals = calculateOrderTotals(pricedLines, shippingPrice);
     } else if (data.shippingMethodId !== undefined) {
-      // Shipping changed without item payload — recalc totals from existing line snapshots.
-      const pricedLines = existing.items.map((item) => ({
+      // Shipping changed without item payload â€” recalc totals from existing line snapshots.
+      const pricedLines = (existing.items ?? []).map((item) => ({
         quantity: item.quantity,
-        unitPrice: Number(item.unitPrice.toString()),
+        unitPrice: Number(item.unitPrice),
       }));
       persist.totals = calculateOrderTotals(pricedLines, shippingPrice);
     }
@@ -152,6 +166,6 @@ export class UpdateOrderUseCase {
       notifyOrderStatusChanged(order, existing.status);
     }
 
-    return toOrderResponse(order);
+    return order;
   }
 }

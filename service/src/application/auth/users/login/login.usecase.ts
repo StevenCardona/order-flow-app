@@ -1,10 +1,9 @@
 import { notifySellerSessionStarted } from '../shared/user-session.events';
 import { AuthenticateUser } from './authenticate-user.model';
 import { LoginUserDTO } from './login.model';
-import { UnauthorizedError } from '@/infrastructure/errors/app-errors';
-import { HashService } from '@/infrastructure/services/hash.service';
-import { JwtService } from '@/infrastructure/services/jwt.service';
-import { IUserRepository } from '@/persistence/types/interfaces/auth/iuser.repository';
+import { HashService, JwtService } from '@/infrastructure/auth';
+import { UnauthorizedError } from '@/infrastructure/errors';
+import { IUserRepository } from '@/infrastructure/ports';
 
 export class LoginUseCase {
   constructor(private readonly repository: IUserRepository) {}
@@ -36,11 +35,12 @@ export class LoginUseCase {
     notifySellerSessionStarted(user, sessionStartedAt);
 
     // Issue a JWT with the authenticated user's claims.
+    const roleName = user.role?.name ?? '';
     const token = JwtService.sign({
       sub: user.id,
       email: user.email,
       username: user.username,
-      role: user.role.name,
+      role: roleName,
     });
 
     // Map auth result fields for the API response.
@@ -51,7 +51,7 @@ export class LoginUseCase {
       email: user.email,
       fullName: user.fullName,
       roleId: user.roleId,
-      roleName: user.role.name,
+      roleName,
       mustChangePassword: user.mustChangePassword,
     };
   }

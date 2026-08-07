@@ -1,7 +1,7 @@
 import http from 'http';
 import app from './app';
 import { connectRedis, disconnectRedis } from './infrastructure/cache';
-import { PORT } from './infrastructure/config/env.config';
+import { PORT } from './infrastructure/config';
 import { checkDatabaseConnection } from './persistence/prisma/config/check-connection';
 import { initSocket } from './infrastructure/sockets';
 

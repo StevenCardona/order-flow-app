@@ -8,9 +8,3 @@ export interface CreateUserDTO {
   roleId: string;
   createdBy: string | null;
 }
-
-/** CreateUserDTO plus persistence-only fields prepared by the use case. */
-export type CreateUserPersistenceDTO = CreateUserDTO & {
-  passwordHash: string;
-  mustChangePassword: boolean;
-};

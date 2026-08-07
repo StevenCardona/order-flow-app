@@ -1,22 +1,15 @@
-import { ShippingMethodWithInclude } from '@/persistence/repositories/shipping/shipping-method/shipping-method.include';
-import { IShippingMethodRepository } from '@/persistence/types/interfaces/shipping/ishipping-method.repository';
+import type { ShippingMethod } from '@/domain/shipping-methods/shipping-method.entity';
+import { IShippingMethodRepository } from '@/infrastructure/ports';
 
-type ShippingMethodFixture = Partial<ShippingMethodWithInclude> &
-  Pick<ShippingMethodWithInclude, 'id' | 'name'>;
+type ShippingMethodFixture = Partial<ShippingMethod> & Pick<ShippingMethod, 'id' | 'name'>;
 
-function makeDecimal(value: string): ShippingMethodWithInclude['price'] {
-  return { toString: () => value } as ShippingMethodWithInclude['price'];
-}
-
-export function makeShippingMethodWithInclude(
-  overrides: ShippingMethodFixture,
-): ShippingMethodWithInclude {
+export function makeShippingMethodWithInclude(overrides: ShippingMethodFixture): ShippingMethod {
   return {
     id: overrides.id,
     name: overrides.name,
     description: overrides.description ?? null,
     estimatedTime: overrides.estimatedTime ?? null,
-    price: overrides.price ?? makeDecimal('0.00'),
+    price: overrides.price ?? '0.00',
     shippingCompany: overrides.shippingCompany ?? null,
     notes: overrides.notes ?? null,
     isActive: overrides.isActive ?? true,

@@ -1,32 +1,19 @@
-import {
-  OrderListInclude,
-  OrderWithItemsInclude,
-} from '@/persistence/repositories/orders/order/order.include';
-import { IOrderRepository } from '@/persistence/types/interfaces/orders/iorder.repository';
+import type { Order } from '@/domain/orders/order.entity';
+import type { OrderItem } from '@/domain/orders/order-item.entity';
+import { IOrderRepository } from '@/infrastructure/ports';
 
-function makeDecimal(value: string): OrderWithItemsInclude['subtotal'] {
-  return { toString: () => value } as OrderWithItemsInclude['subtotal'];
-}
+type OrderDetailFixture = Partial<Order> & Pick<Order, 'id' | 'orderNumber' | 'clientId'>;
+type OrderListFixture = Partial<Order> & Pick<Order, 'id' | 'orderNumber' | 'clientId'>;
+type OrderItemFixture = Partial<OrderItem> & Pick<OrderItem, 'id' | 'orderId' | 'productId'>;
 
-type OrderDetailFixture = Partial<OrderWithItemsInclude> &
-  Pick<OrderWithItemsInclude, 'id' | 'orderNumber' | 'clientId'>;
-
-type OrderListFixture = Partial<OrderListInclude> &
-  Pick<OrderListInclude, 'id' | 'orderNumber' | 'clientId'>;
-
-type OrderItemFixture = Partial<OrderWithItemsInclude['items'][number]> &
-  Pick<OrderWithItemsInclude['items'][number], 'id' | 'orderId' | 'productId'>;
-
-export function makeOrderItemDetail(
-  overrides: OrderItemFixture,
-): OrderWithItemsInclude['items'][number] {
+export function makeOrderItemDetail(overrides: OrderItemFixture): OrderItem {
   return {
     id: overrides.id,
     orderId: overrides.orderId,
     productId: overrides.productId,
     quantity: overrides.quantity ?? 1,
-    unitPrice: overrides.unitPrice ?? makeDecimal('10.00'),
-    totalPrice: overrides.totalPrice ?? makeDecimal('10.00'),
+    unitPrice: overrides.unitPrice ?? '10.00',
+    totalPrice: overrides.totalPrice ?? '10.00',
     observations: overrides.observations ?? null,
     variants: overrides.variants ?? null,
     createdBy: overrides.createdBy ?? 'user-1',
@@ -40,12 +27,12 @@ export function makeOrderItemDetail(
       name: 'Producto demo',
       sku: 'SKU-1',
       imageUrl: null,
-      price: makeDecimal('10.00'),
+      price: '10.00',
     },
   };
 }
 
-export function makeOrderDetail(overrides: OrderDetailFixture): OrderWithItemsInclude {
+export function makeOrderDetail(overrides: OrderDetailFixture): Order {
   return {
     id: overrides.id,
     orderNumber: overrides.orderNumber,
@@ -56,10 +43,10 @@ export function makeOrderDetail(overrides: OrderDetailFixture): OrderWithItemsIn
     shippingAddressDetails: overrides.shippingAddressDetails ?? null,
     paymentMethod: overrides.paymentMethod ?? 'cash',
     status: overrides.status ?? 'pending',
-    subtotal: overrides.subtotal ?? makeDecimal('10.00'),
-    discountAmount: overrides.discountAmount ?? makeDecimal('0.00'),
-    taxAmount: overrides.taxAmount ?? makeDecimal('1.90'),
-    totalPrice: overrides.totalPrice ?? makeDecimal('11.90'),
+    subtotal: overrides.subtotal ?? '10.00',
+    discountAmount: overrides.discountAmount ?? '0.00',
+    taxAmount: overrides.taxAmount ?? '1.90',
+    totalPrice: overrides.totalPrice ?? '11.90',
     notes: overrides.notes ?? null,
     createdBy: overrides.createdBy ?? 'user-1',
     createdAt: overrides.createdAt ?? new Date('2026-01-02T00:00:00.000Z'),
@@ -69,13 +56,13 @@ export function makeOrderDetail(overrides: OrderDetailFixture): OrderWithItemsIn
     updatedByUser: overrides.updatedByUser ?? null,
     client: overrides.client ?? { id: overrides.clientId, fullName: 'Cliente demo' },
     shippingMethod: overrides.shippingMethod ?? null,
-    items: overrides.items ?? [
-      makeOrderItemDetail({ id: 'item-1', orderId: overrides.id, productId: 'prod-1' }),
-    ],
+    items:
+      overrides.items ??
+      [makeOrderItemDetail({ id: 'item-1', orderId: overrides.id, productId: 'prod-1' })],
   };
 }
 
-export function makeOrderListRow(overrides: OrderListFixture): OrderListInclude {
+export function makeOrderListRow(overrides: OrderListFixture): Order {
   return {
     id: overrides.id,
     orderNumber: overrides.orderNumber,
@@ -86,10 +73,10 @@ export function makeOrderListRow(overrides: OrderListFixture): OrderListInclude 
     shippingAddressDetails: overrides.shippingAddressDetails ?? null,
     paymentMethod: overrides.paymentMethod ?? 'cash',
     status: overrides.status ?? 'pending',
-    subtotal: overrides.subtotal ?? makeDecimal('10.00'),
-    discountAmount: overrides.discountAmount ?? makeDecimal('0.00'),
-    taxAmount: overrides.taxAmount ?? makeDecimal('1.90'),
-    totalPrice: overrides.totalPrice ?? makeDecimal('11.90'),
+    subtotal: overrides.subtotal ?? '10.00',
+    discountAmount: overrides.discountAmount ?? '0.00',
+    taxAmount: overrides.taxAmount ?? '1.90',
+    totalPrice: overrides.totalPrice ?? '11.90',
     notes: overrides.notes ?? null,
     createdBy: overrides.createdBy ?? 'user-1',
     createdAt: overrides.createdAt ?? new Date('2026-01-02T00:00:00.000Z'),
@@ -99,7 +86,7 @@ export function makeOrderListRow(overrides: OrderListFixture): OrderListInclude 
     updatedByUser: overrides.updatedByUser ?? null,
     client: overrides.client ?? { id: overrides.clientId, fullName: 'Cliente demo' },
     shippingMethod: overrides.shippingMethod ?? null,
-    _count: overrides._count ?? { items: 1 },
+    itemsCount: overrides.itemsCount ?? 1,
   };
 }
 

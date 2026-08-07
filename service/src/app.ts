@@ -1,9 +1,8 @@
 import cors, { CorsOptions } from 'cors';
 import express from 'express';
 import helmet from 'helmet';
-import { CORS_ORIGIN } from './infrastructure/config/env.config';
-import { apiRateLimiter, loginRateLimiter } from './infrastructure/middleware/rate-limit.middleware';
-import { errorHandler } from './infrastructure/middleware/error-handler.middleware';
+import { CORS_ORIGIN } from './infrastructure/config';
+import { apiRateLimiter, errorHandler, loginRateLimiter } from './infrastructure/http';
 import { loginRoutes } from './presentation/auth/login/login.routes';
 import { logoutRoutes } from './presentation/auth/logout/logout.routes';
 import { rolesRoutes } from './presentation/auth/roles/roles.routes';

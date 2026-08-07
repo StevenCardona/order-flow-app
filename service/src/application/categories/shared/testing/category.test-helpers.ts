@@ -1,9 +1,9 @@
-import { CategoryWithAudit } from '@/persistence/repositories/categories/category/category.include';
-import { ICategoryRepository } from '@/persistence/types/interfaces/categories/icategory.repository';
+import type { Category } from '@/domain/categories/category.entity';
+import { ICategoryRepository } from '@/infrastructure/ports';
 
-type CategoryFixture = Partial<CategoryWithAudit> & Pick<CategoryWithAudit, 'id' | 'name'>;
+type CategoryFixture = Partial<Category> & Pick<Category, 'id' | 'name'>;
 
-export function makeCategoryWithAudit(overrides: CategoryFixture): CategoryWithAudit {
+export function makeCategoryWithAudit(overrides: CategoryFixture): Category {
   return {
     id: overrides.id,
     name: overrides.name,

@@ -1,8 +1,6 @@
-import { ConflictError, NotFoundError } from '@/infrastructure/errors/app-errors';
-import { ICategoryRepository } from '@/persistence/types/interfaces/categories/icategory.repository';
-import { IProductRepository } from '@/persistence/types/interfaces/products/iproduct.repository';
-import { toProductResponse } from '../shared/product.mapper';
-import { ProductResponseDTO } from '../shared/product.response';
+import { ConflictError, NotFoundError } from '@/infrastructure/errors';
+import type { Product } from '@/domain/products/product.entity';
+import { ICategoryRepository, IProductRepository } from '@/infrastructure/ports';
 import { CreateProductDTO } from './create-product.model';
 
 export class CreateProductUseCase {
@@ -14,13 +12,13 @@ export class CreateProductUseCase {
   /**
    * Creates a new product after validating category and SKU uniqueness.
    * @param data - Product creation payload
-   * @returns Created product response DTO
+   * @returns Created product with includes loaded
    */
-  async execute(data: CreateProductDTO): Promise<ProductResponseDTO> {
+  async execute(data: CreateProductDTO): Promise<Product> {
     // Validate category exists
     const category = await this.categoryRepository.getById(data.categoryId);
     if (!category) {
-      throw new NotFoundError('No se encontró la categoría.');
+      throw new NotFoundError('No se encontrÃ³ la categorÃ­a.');
     }
 
     // Validate SKU uniqueness
@@ -30,8 +28,6 @@ export class CreateProductUseCase {
     }
 
     // Persist product
-    const product = await this.repository.create(data);
-    // Map to response DTO
-    return toProductResponse(product);
+    return this.repository.create(data);
   }
 }

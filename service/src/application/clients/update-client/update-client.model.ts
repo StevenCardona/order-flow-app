@@ -1,4 +1,4 @@
-import type { ClientGender } from '@/persistence/types/constants/client-gender';
+import type { ClientGender } from '@/domain/clients/client.constants';
 
 /** Partial update payload from the HTTP request for a client. */
 export interface UpdateClientDTO {

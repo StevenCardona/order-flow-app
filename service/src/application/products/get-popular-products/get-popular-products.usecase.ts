@@ -1,8 +1,8 @@
 import { CacheKeys, ICacheService } from '@/infrastructure/cache';
-import { POPULAR_PRODUCTS_CACHE_TTL_SECONDS } from '@/infrastructure/config/env.config';
-import { IProductRepository } from '@/persistence/types/interfaces/products/iproduct.repository';
-import { toProductResponse } from '../shared/product.mapper';
-import { GetPopularProductsRequest, PopularProductResponseDTO } from './get-popular-products.model';
+import { POPULAR_PRODUCTS_CACHE_TTL_SECONDS } from '@/infrastructure/config';
+import type { ProductMostOrdered } from '@/domain/products/product.entity';
+import { IProductRepository } from '@/infrastructure/ports';
+import { GetPopularProductsRequest } from './get-popular-products.model';
 
 const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 50;
@@ -17,24 +17,18 @@ export class GetPopularProductsUseCase {
    * Returns the top active products by distinct order count, then units sold.
    * Results are cached in Redis (or no-op when Redis is unavailable).
    */
-  async execute(request: GetPopularProductsRequest = {}): Promise<PopularProductResponseDTO[]> {
+  async execute(request: GetPopularProductsRequest = {}): Promise<ProductMostOrdered[]> {
     const limit = clampLimit(request.limit);
     const cacheKey = CacheKeys.products.popular(limit);
 
-    const cached = await this.cache.get<PopularProductResponseDTO[]>(cacheKey);
+    const cached = await this.cache.get<ProductMostOrdered[]>(cacheKey);
     if (cached !== null) {
       return cached;
     }
 
     const rows = await this.repository.getMostOrdered(limit);
-    const result: PopularProductResponseDTO[] = rows.map((row) => ({
-      ...toProductResponse(row.product),
-      orderCount: row.orderCount,
-      unitsSold: row.unitsSold,
-    }));
-
-    await this.cache.set(cacheKey, result, POPULAR_PRODUCTS_CACHE_TTL_SECONDS);
-    return result;
+    await this.cache.set(cacheKey, rows, POPULAR_PRODUCTS_CACHE_TTL_SECONDS);
+    return rows;
   }
 }
 

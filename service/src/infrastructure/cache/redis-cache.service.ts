@@ -1,5 +1,5 @@
 import type Redis from 'ioredis';
-import { CACHE_DEFAULT_TTL_SECONDS } from '@/infrastructure/config/env.config';
+import { CACHE_DEFAULT_TTL_SECONDS } from '@/infrastructure/config';
 import { ICacheService } from './icache.service';
 
 /**

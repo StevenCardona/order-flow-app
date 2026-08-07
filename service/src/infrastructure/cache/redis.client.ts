@@ -1,5 +1,5 @@
 import Redis from 'ioredis';
-import { REDIS_URL } from '@/infrastructure/config/env.config';
+import { REDIS_URL } from '@/infrastructure/config';
 
 let redisClient: Redis | null = null;
 let ready = false;

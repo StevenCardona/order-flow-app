@@ -1,9 +1,9 @@
-import { RoleWithAudit } from '@/persistence/repositories/auth/roles/role.include';
-import { IRoleRepository } from '@/persistence/types/interfaces/auth/irole.repository';
+import type { Role } from '@/domain/auth/roles/role.entity';
+import { IRoleRepository } from '@/infrastructure/ports';
 
-type RoleFixture = Partial<RoleWithAudit> & Pick<RoleWithAudit, 'id' | 'name'>;
+type RoleFixture = Partial<Role> & Pick<Role, 'id' | 'name'>;
 
-export function makeRoleWithAudit(overrides: RoleFixture): RoleWithAudit {
+export function makeRoleWithAudit(overrides: RoleFixture): Role {
   return {
     id: overrides.id,
     name: overrides.name,

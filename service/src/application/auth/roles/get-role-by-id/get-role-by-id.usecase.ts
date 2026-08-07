@@ -1,7 +1,6 @@
-import { IRoleRepository } from '@/persistence/types/interfaces/auth/irole.repository';
-import { NotFoundError } from '@/infrastructure/errors/app-errors';
-import { toRoleResponse } from '../shared/role.mapper';
-import { RoleResponseDTO } from '../shared/role.response';
+import { IRoleRepository } from '@/infrastructure/ports';
+import type { Role } from '@/domain/auth/roles/role.entity';
+import { NotFoundError } from '@/infrastructure/errors';
 
 export class GetRoleByIdUseCase {
   constructor(private readonly repository: IRoleRepository) {}
@@ -9,17 +8,15 @@ export class GetRoleByIdUseCase {
   /**
    * Retrieves a single role by id.
    * @param id - Identifier of the role to load.
-   * @returns Mapped role response DTO for the controller.
+   * @returns Role with audit includes.
    */
-  async execute(id: string): Promise<RoleResponseDTO> {
-    // Load the role by id.
+  async execute(id: string): Promise<Role> {
     const role = await this.repository.getById(id);
 
     if (!role) {
       throw new NotFoundError('No se encontró el rol.');
     }
 
-    // Map the entity to the API response DTO.
-    return toRoleResponse(role);
+    return role;
   }
 }

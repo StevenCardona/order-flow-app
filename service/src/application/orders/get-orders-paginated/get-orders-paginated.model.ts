@@ -1,6 +1,5 @@
-import { PaginationRequest } from '@/infrastructure/types/pagination';
-import type { OrderStatus } from '@/persistence/types/constants/order-status';
-import type { PaymentMethod } from '@/persistence/types/constants/payment-method';
+import { PaginationRequest } from '@/infrastructure/pagination';
+import type { OrderStatus, PaymentMethod } from '@/domain/orders/order.constants';
 
 /** Optional filters for the paginated orders list. */
 export interface OrdersListFilters {
@@ -9,9 +8,14 @@ export interface OrdersListFilters {
   shippingMethodId?: string;
 }
 
+/** Criteria passed to the repository for paginated order queries. */
+export type OrdersPaginatedCriteria = OrdersListFilters & {
+  searchTerm?: string;
+};
+
 /**
  * Allowed orderBy query values for paginated orders.
- * API alias `price` maps to `totalPrice` in the use case.
+ * API alias `price` maps to `totalPrice` in persistence.
  */
 export const ORDERS_ALLOWED_ORDER_BY = [
   'price',

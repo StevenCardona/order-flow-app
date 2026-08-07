@@ -1,4 +1,4 @@
-import type { ClientGender } from '@/persistence/types/constants/client-gender';
+import type { ClientGender } from '@/domain/clients/client.constants';
 
 /** Payload from the HTTP request to create a client. */
 export interface CreateClientDTO {

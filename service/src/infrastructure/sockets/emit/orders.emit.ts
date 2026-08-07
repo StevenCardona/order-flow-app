@@ -1,4 +1,4 @@
-import type { OrderStatus } from '@/persistence/types/constants/order-status';
+import type { OrderStatus } from '@/domain/orders/order.constants';
 import type { OrderSocketPayload } from '../payload/order.payload';
 import { SOCKET_EVENTS, SOCKET_ROOMS } from '../settings/socket.settings';
 import { getSocketServer } from './get-io';

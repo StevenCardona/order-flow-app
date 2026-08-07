@@ -3,8 +3,11 @@ import { GetRoleListUseCase } from '@/application/auth/roles/get-role-list/get-r
 import { GetRoleByIdUseCase } from '@/application/auth/roles/get-role-by-id/get-role-by-id.usecase';
 import { CreateRoleUseCase } from '@/application/auth/roles/create-role/create-role.usecase';
 import { UpdateRoleUseCase } from '@/application/auth/roles/update-role/update-role.usecase';
-import { UpdateRoleDTO } from '@/application/auth/roles/update-role/update-role.model';
-import { parseOptionalBoolean } from '@/infrastructure/utils';
+import { toRoleResponse } from './output/role.mapper';
+import { createRoleRequest } from './request/create-role.request';
+import { getRoleByIdRequest } from './request/get-role-by-id.request';
+import { getRolesListRequest } from './request/get-roles-list.request';
+import { updateRoleRequest } from './request/update-role.request';
 
 export class RoleController {
   constructor(
@@ -16,9 +19,10 @@ export class RoleController {
 
   getRolesList = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const activeOnly = parseOptionalBoolean(req.query.isActive) === true;
+      const activeOnly = getRolesListRequest(req);
       const result = await this.getRoleListUseCase.execute(activeOnly);
-      return res.status(200).json({ success: true, data: result });
+      const data = result.map(toRoleResponse);
+      return res.status(200).json({ success: true, data });
     } catch (error) {
       next(error);
     }
@@ -26,9 +30,10 @@ export class RoleController {
 
   getRoleById = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const id = String(req.params.id);
+      const id = getRoleByIdRequest(req);
       const result = await this.getRoleByIdUseCase.execute(id);
-      return res.status(200).json({ success: true, data: result });
+      const data = toRoleResponse(result);
+      return res.status(200).json({ success: true, data });
     } catch (error) {
       next(error);
     }
@@ -36,12 +41,10 @@ export class RoleController {
 
   createRole = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const result = await this.createRoleUseCase.execute({
-        name: req.body.name,
-        description: req.body.description ?? null,
-        createdBy: req.user?.sub ?? null,
-      });
-      return res.status(201).json({ success: true, data: result });
+      const request = createRoleRequest(req);
+      const result = await this.createRoleUseCase.execute(request);
+      const data = toRoleResponse(result);
+      return res.status(201).json({ success: true, data });
     } catch (error) {
       next(error);
     }
@@ -49,23 +52,10 @@ export class RoleController {
 
   updateRole = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const id = String(req.params.id);
-      const payload: UpdateRoleDTO = {
-        updatedBy: req.user?.sub ?? null,
-      };
-
-      if (req.body.name !== undefined) {
-        payload.name = req.body.name;
-      }
-      if (req.body.description !== undefined) {
-        payload.description = req.body.description ?? null;
-      }
-      if (req.body.isActive !== undefined) {
-        payload.isActive = req.body.isActive;
-      }
-
+      const { id, payload } = updateRoleRequest(req);
       const result = await this.updateRoleUseCase.execute(id, payload);
-      return res.status(200).json({ success: true, data: result });
+      const data = toRoleResponse(result);
+      return res.status(200).json({ success: true, data });
     } catch (error) {
       next(error);
     }

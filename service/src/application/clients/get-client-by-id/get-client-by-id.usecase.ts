@@ -1,7 +1,6 @@
-import { NotFoundError } from '@/infrastructure/errors/app-errors';
-import { IClientRepository } from '@/persistence/types/interfaces/clients/iclient.repository';
-import { toClientResponse } from '../shared/client.mapper';
-import { ClientResponseDTO } from '../shared/client.response';
+import { NotFoundError } from '@/infrastructure/errors';
+import type { Client } from '@/domain/clients/client.entity';
+import { IClientRepository } from '@/infrastructure/ports';
 
 export class GetClientByIdUseCase {
   constructor(private readonly repository: IClientRepository) {}
@@ -9,17 +8,15 @@ export class GetClientByIdUseCase {
   /**
    * Loads a single client by id.
    * @param id - Client identifier to fetch.
-   * @returns Mapped client response DTO for the controller.
+   * @returns Client with audit includes.
    */
-  async execute(id: string): Promise<ClientResponseDTO> {
-    // Load the client by id.
+  async execute(id: string): Promise<Client> {
     const client = await this.repository.getById(id);
 
     if (!client) {
       throw new NotFoundError('No se encontró el cliente.');
     }
 
-    // Map the entity to the API response DTO.
-    return toClientResponse(client);
+    return client;
   }
 }

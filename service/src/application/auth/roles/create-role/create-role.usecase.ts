@@ -1,7 +1,6 @@
-import { IRoleRepository } from '@/persistence/types/interfaces/auth/irole.repository';
-import { ConflictError } from '@/infrastructure/errors/app-errors';
-import { toRoleResponse } from '../shared/role.mapper';
-import { RoleResponseDTO } from '../shared/role.response';
+import { IRoleRepository } from '@/infrastructure/ports';
+import type { Role } from '@/domain/auth/roles/role.entity';
+import { ConflictError } from '@/infrastructure/errors';
 import { CreateRoleDTO } from './create-role.model';
 
 export class CreateRoleUseCase {
@@ -10,9 +9,9 @@ export class CreateRoleUseCase {
   /**
    * Creates a role after validating name uniqueness.
    * @param data - Incoming create-role payload from the API.
-   * @returns Mapped role response DTO for the controller.
+   * @returns Persisted role with audit includes.
    */
-  async execute(data: CreateRoleDTO): Promise<RoleResponseDTO> {
+  async execute(data: CreateRoleDTO): Promise<Role> {
     // Ensure the role name is not already taken.
     const existingRole = await this.repository.getByName(data.name);
 
@@ -21,13 +20,10 @@ export class CreateRoleUseCase {
     }
 
     // Persist the new role.
-    const role = await this.repository.create({
+    return this.repository.create({
       description: data.description,
       name: data.name,
       createdBy: data.createdBy,
     });
-
-    // Map the persisted entity to the API response DTO.
-    return toRoleResponse(role);
   }
 }

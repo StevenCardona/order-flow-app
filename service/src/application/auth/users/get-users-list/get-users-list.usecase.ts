@@ -1,6 +1,5 @@
-import { IUserRepository } from '@/persistence/types/interfaces/auth/iuser.repository';
-import { UserResponseDTO } from '../shared/user.response';
-import { toUserResponse } from '../shared/user.mapper';
+import type { User } from '@/domain/auth/users/user.entity';
+import { IUserRepository } from '@/infrastructure/ports';
 
 export class GetUsersListUseCase {
   constructor(private readonly repository: IUserRepository) {}
@@ -8,12 +7,9 @@ export class GetUsersListUseCase {
   /**
    * Lists users, optionally restricted to active ones.
    * @param activeOnly - When true, returns only active users.
-   * @returns Mapped user response DTOs for the controller.
+   * @returns Users with includes.
    */
-  async execute(activeOnly = false): Promise<UserResponseDTO[]> {
-    // Load users from the repository.
-    const users = await this.repository.getAll(activeOnly);
-    // Map each entity to the API response DTO.
-    return users.map(toUserResponse);
+  async execute(activeOnly = false): Promise<User[]> {
+    return this.repository.getAll(activeOnly);
   }
 }

@@ -1,20 +1,11 @@
-import {
-  ClientWithInclude,
-  ClientWithOrdersInclude,
-} from '@/persistence/repositories/clients/client/client.include';
-import type {
-  OrderItemWithAudit,
-  OrderWithItemsInclude,
-} from '@/persistence/repositories/orders/order/order.include';
-import { IClientRepository } from '@/persistence/types/interfaces/clients/iclient.repository';
+import type { Client } from '@/domain/clients/client.entity';
+import type { Order } from '@/domain/orders/order.entity';
+import type { OrderItem } from '@/domain/orders/order-item.entity';
+import { IClientRepository } from '@/infrastructure/ports';
 
-type ClientFixture = Partial<ClientWithInclude> & Pick<ClientWithInclude, 'id' | 'fullName'>;
+type ClientFixture = Partial<Client> & Pick<Client, 'id' | 'fullName'>;
 
-function makeDecimal(value: string): OrderWithItemsInclude['subtotal'] {
-  return { toString: () => value } as OrderWithItemsInclude['subtotal'];
-}
-
-export function makeClientWithInclude(overrides: ClientFixture): ClientWithInclude {
+export function makeClientWithInclude(overrides: ClientFixture): Client {
   return {
     id: overrides.id,
     fullName: overrides.fullName,
@@ -35,20 +26,16 @@ export function makeClientWithInclude(overrides: ClientFixture): ClientWithInclu
   };
 }
 
-type OrderFixture = Partial<OrderWithItemsInclude> &
-  Pick<OrderWithItemsInclude, 'id' | 'orderNumber' | 'clientId'>;
+type OrderItemFixture = Partial<OrderItem> & Pick<OrderItem, 'id' | 'orderId' | 'productId'>;
 
-type OrderItemFixture = Partial<OrderItemWithAudit> &
-  Pick<OrderItemWithAudit, 'id' | 'orderId' | 'productId'>;
-
-export function makeOrderItem(overrides: OrderItemFixture): OrderItemWithAudit {
+export function makeOrderItem(overrides: OrderItemFixture): OrderItem {
   return {
     id: overrides.id,
     orderId: overrides.orderId,
     productId: overrides.productId,
     quantity: overrides.quantity ?? 1,
-    unitPrice: overrides.unitPrice ?? makeDecimal('10.00'),
-    totalPrice: overrides.totalPrice ?? makeDecimal('10.00'),
+    unitPrice: overrides.unitPrice ?? '10.00',
+    totalPrice: overrides.totalPrice ?? '10.00',
     observations: overrides.observations ?? null,
     variants: overrides.variants ?? null,
     createdBy: overrides.createdBy ?? 'user-1',
@@ -62,12 +49,14 @@ export function makeOrderItem(overrides: OrderItemFixture): OrderItemWithAudit {
       name: 'Producto demo',
       sku: 'SKU-1',
       imageUrl: null,
-      price: makeDecimal('10.00'),
+      price: '10.00',
     },
   };
 }
 
-export function makeOrder(overrides: OrderFixture): OrderWithItemsInclude {
+type OrderFixture = Partial<Order> & Pick<Order, 'id' | 'orderNumber' | 'clientId'>;
+
+export function makeOrder(overrides: OrderFixture): Order {
   return {
     id: overrides.id,
     orderNumber: overrides.orderNumber,
@@ -78,10 +67,10 @@ export function makeOrder(overrides: OrderFixture): OrderWithItemsInclude {
     shippingAddressDetails: overrides.shippingAddressDetails ?? null,
     paymentMethod: overrides.paymentMethod ?? 'cash',
     status: overrides.status ?? 'pending',
-    subtotal: overrides.subtotal ?? makeDecimal('10.00'),
-    discountAmount: overrides.discountAmount ?? makeDecimal('0.00'),
-    taxAmount: overrides.taxAmount ?? makeDecimal('0.00'),
-    totalPrice: overrides.totalPrice ?? makeDecimal('10.00'),
+    subtotal: overrides.subtotal ?? '10.00',
+    discountAmount: overrides.discountAmount ?? '0.00',
+    taxAmount: overrides.taxAmount ?? '0.00',
+    totalPrice: overrides.totalPrice ?? '10.00',
     notes: overrides.notes ?? null,
     createdBy: overrides.createdBy ?? 'user-1',
     createdAt: overrides.createdAt ?? new Date('2026-01-02T00:00:00.000Z'),
@@ -91,15 +80,13 @@ export function makeOrder(overrides: OrderFixture): OrderWithItemsInclude {
     updatedByUser: overrides.updatedByUser ?? null,
     client: overrides.client ?? { id: overrides.clientId, fullName: 'Cliente demo' },
     shippingMethod: overrides.shippingMethod ?? null,
-    items: overrides.items ?? [
-      makeOrderItem({ id: 'item-1', orderId: overrides.id, productId: 'prod-1' }),
-    ],
+    items:
+      overrides.items ??
+      [makeOrderItem({ id: 'item-1', orderId: overrides.id, productId: 'prod-1' })],
   };
 }
 
-export function makeClientWithOrders(
-  overrides: ClientFixture & { orders?: OrderWithItemsInclude[] },
-): ClientWithOrdersInclude {
+export function makeClientWithOrders(overrides: ClientFixture & { orders?: Order[] }): Client {
   const base = makeClientWithInclude(overrides);
   return {
     ...base,

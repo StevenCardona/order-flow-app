@@ -1,6 +1,5 @@
-import { ICategoryRepository } from '@/persistence/types/interfaces/categories/icategory.repository';
-import { toCategoryResponse } from '../shared/category.mapper';
-import { CategoryResponseDTO } from '../shared/category.response';
+import type { Category } from '@/domain/categories/category.entity';
+import { ICategoryRepository } from '@/infrastructure/ports';
 
 export class GetCategoryListUseCase {
   constructor(private readonly repository: ICategoryRepository) {}
@@ -8,13 +7,9 @@ export class GetCategoryListUseCase {
   /**
    * Lists all categories, optionally restricted to active ones.
    * @param activeOnly - When true, returns only active categories.
-   * @returns Mapped category response DTOs for the controller.
+   * @returns Categories with audit includes.
    */
-  async execute(activeOnly = false): Promise<CategoryResponseDTO[]> {
-    // Load categories from persistence.
-    const categories = await this.repository.getAll(activeOnly);
-
-    // Map each entity to the API response DTO.
-    return categories.map(toCategoryResponse);
+  async execute(activeOnly = false): Promise<Category[]> {
+    return this.repository.getAll(activeOnly);
   }
 }

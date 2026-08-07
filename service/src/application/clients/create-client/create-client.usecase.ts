@@ -1,8 +1,7 @@
-import { AppError, ConflictError } from '@/infrastructure/errors/app-errors';
+import { AppError, ConflictError } from '@/infrastructure/errors';
 import { isValidGender } from '@/infrastructure/utils';
-import { IClientRepository } from '@/persistence/types/interfaces/clients/iclient.repository';
-import { toClientResponse } from '../shared/client.mapper';
-import { ClientResponseDTO } from '../shared/client.response';
+import type { Client } from '@/domain/clients/client.entity';
+import { IClientRepository } from '@/infrastructure/ports';
 import { CreateClientDTO } from './create-client.model';
 
 export class CreateClientUseCase {
@@ -11,9 +10,9 @@ export class CreateClientUseCase {
   /**
    * Creates a client after validating gender and document uniqueness.
    * @param data - Incoming create-client payload from the API.
-   * @returns Mapped client response DTO for the controller.
+   * @returns Persisted client with audit includes.
    */
-  async execute(data: CreateClientDTO): Promise<ClientResponseDTO> {
+  async execute(data: CreateClientDTO): Promise<Client> {
     // Validate gender when provided.
     if (data.gender != null && !isValidGender(data.gender)) {
       throw new AppError('Género inválido.', 400, 'VALIDATION');
@@ -29,12 +28,9 @@ export class CreateClientUseCase {
     }
 
     // Persist the new client.
-    const client = await this.repository.create({
+    return this.repository.create({
       ...data,
       document,
     });
-
-    // Map the persisted entity to the API response DTO.
-    return toClientResponse(client);
   }
 }

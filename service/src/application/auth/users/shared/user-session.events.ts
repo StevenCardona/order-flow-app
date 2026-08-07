@@ -2,15 +2,16 @@ import {
   emitUserSessionEnded,
   emitUserSessionStarted,
 } from '@/infrastructure/sockets';
-import { UserRoleName } from '@/persistence/types/constants';
-import type { UserWithInclude } from '@/persistence/repositories/auth/users/user.include';
+import { UserRoleName } from '@/domain/auth/roles/role.constants';
+import type { User } from '@/domain/auth/users/user.entity';
 
 /**
  * Notifies the admin users room that a seller started a portal session.
  * No-op for non-seller roles.
  */
-export function notifySellerSessionStarted(user: UserWithInclude, at: Date): void {
-  if (user.role.name !== UserRoleName.SELLER) {
+export function notifySellerSessionStarted(user: User, at: Date): void {
+  const roleName = user.role?.name;
+  if (roleName !== UserRoleName.SELLER) {
     return;
   }
 
@@ -18,7 +19,7 @@ export function notifySellerSessionStarted(user: UserWithInclude, at: Date): voi
     userId: user.id,
     username: user.username,
     fullName: user.fullName,
-    role: user.role.name,
+    role: roleName,
     sessionStartedAt: at.toISOString(),
   });
 }
@@ -27,8 +28,9 @@ export function notifySellerSessionStarted(user: UserWithInclude, at: Date): voi
  * Notifies the admin users room that a seller ended a portal session.
  * No-op for non-seller roles.
  */
-export function notifySellerSessionEnded(user: UserWithInclude, at: Date): void {
-  if (user.role.name !== UserRoleName.SELLER) {
+export function notifySellerSessionEnded(user: User, at: Date): void {
+  const roleName = user.role?.name;
+  if (roleName !== UserRoleName.SELLER) {
     return;
   }
 
@@ -36,7 +38,7 @@ export function notifySellerSessionEnded(user: UserWithInclude, at: Date): void 
     userId: user.id,
     username: user.username,
     fullName: user.fullName,
-    role: user.role.name,
+    role: roleName,
     sessionEndedAt: at.toISOString(),
   });
 }

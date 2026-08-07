@@ -1,7 +1,6 @@
-import { NotFoundError } from '@/infrastructure/errors/app-errors';
-import { IUserRepository } from '@/persistence/types/interfaces/auth/iuser.repository';
-import { toUserResponse } from '../shared/user.mapper';
-import { UserResponseDTO } from '../shared/user.response';
+import { NotFoundError } from '@/infrastructure/errors';
+import type { User } from '@/domain/auth/users/user.entity';
+import { IUserRepository } from '@/infrastructure/ports';
 
 export class GetUserByIdUseCase {
   constructor(private readonly repository: IUserRepository) {}
@@ -9,9 +8,9 @@ export class GetUserByIdUseCase {
   /**
    * Retrieves a single user by id.
    * @param id - Identifier of the user to load.
-   * @returns Mapped user response DTO for the controller.
+   * @returns User with includes.
    */
-  async execute(id: string): Promise<UserResponseDTO> {
+  async execute(id: string): Promise<User> {
     // Load the user by id.
     const user = await this.repository.getById(id);
 
@@ -19,7 +18,6 @@ export class GetUserByIdUseCase {
       throw new NotFoundError('No se encontró el usuario.');
     }
 
-    // Map the entity to the API response DTO.
-    return toUserResponse(user);
+    return user;
   }
 }

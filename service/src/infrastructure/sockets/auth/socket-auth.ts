@@ -1,5 +1,4 @@
-import { JwtPayload } from '@/infrastructure/config/jwt-payload.config';
-import { JwtService } from '@/infrastructure/services/jwt.service';
+import { JwtService, type JwtPayload } from '@/infrastructure/auth';
 import type { ExtendedError, Socket } from 'socket.io';
 
 export type AuthenticatedSocket = Socket & {

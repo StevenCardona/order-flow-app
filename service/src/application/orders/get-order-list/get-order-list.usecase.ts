@@ -1,16 +1,14 @@
-import { IOrderRepository } from '@/persistence/types/interfaces/orders/iorder.repository';
-import { toOrderListResponse } from '../shared/order/order.mapper';
-import { OrderListResponseDTO } from '../shared/order/order.response';
+import { IOrderRepository } from '@/infrastructure/ports';
+import type { Order } from '@/domain/orders/order.entity';
 
 export class GetOrderListUseCase {
   constructor(private readonly repository: IOrderRepository) {}
 
   /**
-   * Returns all orders as lightweight list DTOs (header + itemsCount + money fields).
+   * Returns all orders as lightweight list rows (header + items count).
    * @param activeOnly - When true, excludes cancelled orders.
    */
-  async execute(activeOnly = false): Promise<OrderListResponseDTO[]> {
-    const orders = await this.repository.getAll(activeOnly);
-    return orders.map(toOrderListResponse);
+  async execute(activeOnly = false): Promise<Order[]> {
+    return this.repository.getAll(activeOnly);
   }
 }

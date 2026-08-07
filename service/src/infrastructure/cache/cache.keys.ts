@@ -1,4 +1,4 @@
-import { REDIS_KEY_PREFIX } from '@/infrastructure/config/env.config';
+import { REDIS_KEY_PREFIX } from '@/infrastructure/config';
 
 /**
  * Typed cache key factories. Always include {@link REDIS_KEY_PREFIX}

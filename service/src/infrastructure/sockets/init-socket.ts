@@ -3,7 +3,7 @@ import { Server } from 'socket.io';
 import { socketAuth, type AuthenticatedSocket } from './auth/socket-auth';
 import { setSocketServer } from './emit/get-io';
 import { SOCKET_ROOMS, SOCKET_SETTINGS } from './settings/socket.settings';
-import { UserRoleName } from '@/persistence/types/constants';
+import { UserRoleName } from '@/domain/auth/roles/role.constants';
 
 export function initSocket(httpServer: HttpServer): Server {
   const io = new Server(httpServer, {

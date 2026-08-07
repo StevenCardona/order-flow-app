@@ -1,4 +1,4 @@
-import type { OrderStatus } from '@/persistence/types/constants/order-status';
+import type { OrderStatus } from '@/domain/orders/order.constants';
 
 export type OrderSocketPayload = {
   orderId: string;

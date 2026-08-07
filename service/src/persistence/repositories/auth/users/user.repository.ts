@@ -1,13 +1,15 @@
-import { CreateUserPersistenceDTO } from '@/application/auth/users/create-user/create-user.model';
+import type { UsersPaginatedCriteria } from '@/application/auth/users/get-users-paginated/get-users-paginated.model';
 import { UpdateUserDTO } from '@/application/auth/users/update-user/update-user.model';
-import { PaginationRepoParams } from '@/infrastructure/types/pagination';
+import { User, UserToDomain } from '@/domain/auth/users/user.entity';
+import type { PaginationQuery } from '@/infrastructure/pagination';
 import { prisma } from '@/persistence/prisma/config/prisma';
-import { Prisma } from '@/persistence/prisma/generated/prisma/client';
-import { IUserRepository } from '@/persistence/types/interfaces/auth/iuser.repository';
-import { sortUser, userInclude, UserWithInclude } from './user.include';
+import { IUserRepository } from '@/infrastructure/ports';
+import { toUserOrderBy, toUserWhere } from './user-paginated.mapper';
+import { sortUser, userInclude } from './types/include/user.include';
+import type { CreateUserPayload } from './types/payload/user.payload';
 
 export class UserRepository implements IUserRepository {
-  async create(data: CreateUserPersistenceDTO): Promise<UserWithInclude> {
+  async create(data: CreateUserPayload): Promise<User> {
     const user = await prisma.user.create({
       data: {
         ...data,
@@ -16,10 +18,10 @@ export class UserRepository implements IUserRepository {
       include: userInclude,
     });
 
-    return user;
+    return UserToDomain(user);
   }
 
-  async update(id: string, data: UpdateUserDTO): Promise<UserWithInclude> {
+  async update(id: string, data: UpdateUserDTO): Promise<User> {
     const user = await prisma.user.update({
       where: { id },
       data: {
@@ -29,11 +31,11 @@ export class UserRepository implements IUserRepository {
       include: userInclude,
     });
 
-    return user;
+    return UserToDomain(user);
   }
 
-  async markSessionStarted(id: string, at: Date): Promise<UserWithInclude> {
-    return prisma.user.update({
+  async markSessionStarted(id: string, at: Date): Promise<User> {
+    const user = await prisma.user.update({
       where: { id },
       data: {
         sessionStartedAt: at,
@@ -42,10 +44,12 @@ export class UserRepository implements IUserRepository {
       },
       include: userInclude,
     });
+
+    return UserToDomain(user);
   }
 
-  async markSessionEnded(id: string, at: Date): Promise<UserWithInclude> {
-    return prisma.user.update({
+  async markSessionEnded(id: string, at: Date): Promise<User> {
+    const user = await prisma.user.update({
       where: { id },
       data: {
         sessionEndedAt: at,
@@ -53,62 +57,73 @@ export class UserRepository implements IUserRepository {
       },
       include: userInclude,
     });
+
+    return UserToDomain(user);
   }
 
-  async getAll(activeOnly = false): Promise<UserWithInclude[]> {
+  async getAll(activeOnly = false): Promise<User[]> {
     const users = await prisma.user.findMany({
       where: activeOnly ? { isActive: true } : undefined,
       include: userInclude,
       orderBy: sortUser,
     });
 
-    return users;
+    return users.map(UserToDomain);
   }
 
   async getPaginated(
-    params: PaginationRepoParams<Prisma.UserWhereInput, Prisma.UserOrderByWithRelationInput>,
-  ): Promise<{ data: UserWithInclude[]; total: number }> {
-    const { skip, take, orderBy, where } = params;
+    query: PaginationQuery<UsersPaginatedCriteria>,
+  ): Promise<{ data: User[]; total: number }> {
+    const where = toUserWhere(query.criteria);
+    const orderBy = toUserOrderBy(query.sort);
 
-    const [data, total] = await Promise.all([
+    const [rows, total] = await Promise.all([
       prisma.user.findMany({
         where,
         include: userInclude,
         orderBy,
-        skip,
-        take,
+        skip: query.offset,
+        take: query.limit,
       }),
       prisma.user.count({ where }),
     ]);
 
-    return { data, total };
+    return { data: rows.map(UserToDomain), total };
   }
 
-  async getByEmail(email: string): Promise<UserWithInclude | null> {
-    return prisma.user.findUnique({
+  async getByEmail(email: string): Promise<User | null> {
+    const user = await prisma.user.findUnique({
       where: { email },
       include: userInclude,
     });
+
+    return user ? UserToDomain(user) : null;
   }
 
-  async getByUsername(username: string): Promise<UserWithInclude | null> {
-    return prisma.user.findUnique({
+  async getByUsername(username: string): Promise<User | null> {
+    const user = await prisma.user.findUnique({
       where: { username },
       include: userInclude,
     });
+
+    return user ? UserToDomain(user) : null;
   }
 
-  async getByDocument(document: string): Promise<UserWithInclude | null> {
-    return prisma.user.findUnique({
+  async getByDocument(document: string): Promise<User | null> {
+    const user = await prisma.user.findUnique({
       where: { document },
       include: userInclude,
     });
+
+    return user ? UserToDomain(user) : null;
   }
 
-  async getById(id: string): Promise<UserWithInclude | null> {
-    return prisma.user.findUnique({
+  async getById(id: string): Promise<User | null> {
+    const user = await prisma.user.findUnique({
       where: { id },
       include: userInclude,
     });
+
+    return user ? UserToDomain(user) : null;
   }
 }

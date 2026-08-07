@@ -4,10 +4,10 @@ import { GetOrderByIdUseCase } from '@/application/orders/get-order-by-id/get-or
 import { GetOrderListUseCase } from '@/application/orders/get-order-list/get-order-list.usecase';
 import { GetOrdersPaginatedUseCase } from '@/application/orders/get-orders-paginated/get-orders-paginated.usecase';
 import { UpdateOrderUseCase } from '@/application/orders/update-order/update-order.usecase';
-import { ClientRepository } from '@/persistence/repositories/clients/client/client.repository';
-import { OrderRepository } from '@/persistence/repositories/orders/order/order.repository';
-import { ProductRepository } from '@/persistence/repositories/products/product/product.repository';
-import { ShippingMethodRepository } from '@/persistence/repositories/shipping/shipping-method/shipping-method.repository';
+import { ClientRepository } from '@/persistence/repositories/clients/client.repository';
+import { OrderRepository } from '@/persistence/repositories/orders/order.repository';
+import { ProductRepository } from '@/persistence/repositories/products/product.repository';
+import { ShippingMethodRepository } from '@/persistence/repositories/shipping-methods/shipping-method.repository';
 import { OrdersController } from './orders.controller';
 
 const orderRepository = new OrderRepository();

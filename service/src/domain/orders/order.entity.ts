@@ -1,5 +1,22 @@
-import type { OrderStatus } from '@/persistence/types/constants/order-status';
-import type { PaymentMethod } from '@/persistence/types/constants/payment-method';
+import type { OrderStatus, PaymentMethod } from '@/domain/orders/order.constants';
+import { OrderItem, OrderItemToDomain } from '@/domain/orders/order-item.entity';
+import type { AuditUserRef } from '@/domain/shared/audit-user.ref';
+import { decimalToString } from '@/domain/shared/decimal';
+import type {
+  OrderListInclude,
+  OrderWithItemsInclude,
+} from '@/persistence/repositories/orders/types/include/order.include';
+
+export interface OrderClientRef {
+  id: string;
+  fullName: string;
+}
+
+export interface OrderShippingMethodRef {
+  id: string;
+  name: string;
+  price: string;
+}
 
 export interface Order {
   id: string;
@@ -20,4 +37,53 @@ export interface Order {
   createdAt: Date;
   updatedBy: string | null;
   updatedAt: Date | null;
+  client?: OrderClientRef | null;
+  shippingMethod?: OrderShippingMethodRef | null;
+  items?: OrderItem[];
+  itemsCount?: number;
+  createdByUser?: AuditUserRef | null;
+  updatedByUser?: AuditUserRef | null;
+}
+
+export function OrderToDomain(order: OrderWithItemsInclude | OrderListInclude): Order {
+  const base: Order = {
+    id: order.id,
+    orderNumber: order.orderNumber,
+    idempotencyKey: order.idempotencyKey,
+    clientId: order.clientId,
+    shippingMethodId: order.shippingMethodId,
+    shippingAddress: order.shippingAddress,
+    shippingAddressDetails: order.shippingAddressDetails,
+    paymentMethod: order.paymentMethod as PaymentMethod,
+    status: order.status as OrderStatus,
+    subtotal: decimalToString(order.subtotal),
+    discountAmount: decimalToString(order.discountAmount),
+    taxAmount: decimalToString(order.taxAmount),
+    totalPrice: decimalToString(order.totalPrice),
+    notes: order.notes,
+    createdBy: order.createdBy,
+    createdAt: order.createdAt,
+    updatedBy: order.updatedBy,
+    updatedAt: order.updatedAt,
+    client: order.client ?? null,
+    shippingMethod: order.shippingMethod
+      ? {
+          id: order.shippingMethod.id,
+          name: order.shippingMethod.name,
+          price: decimalToString(order.shippingMethod.price),
+        }
+      : null,
+    createdByUser: order.createdByUser ?? null,
+    updatedByUser: order.updatedByUser ?? null,
+  };
+
+  if ('items' in order && Array.isArray(order.items)) {
+    base.items = order.items.map(OrderItemToDomain);
+  }
+
+  if ('_count' in order && order._count) {
+    base.itemsCount = order._count.items;
+  }
+
+  return base;
 }

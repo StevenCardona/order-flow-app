@@ -1,14 +1,11 @@
-import { AppError, NotFoundError } from '@/infrastructure/errors/app-errors';
-import { IClientRepository } from '@/persistence/types/interfaces/clients/iclient.repository';
-import { IOrderRepository } from '@/persistence/types/interfaces/orders/iorder.repository';
-import { IProductRepository } from '@/persistence/types/interfaces/products/iproduct.repository';
-import { IShippingMethodRepository } from '@/persistence/types/interfaces/shipping/ishipping-method.repository';
-import { calculateLineTotal, calculateOrderTotals } from '../shared/order.chart';
+import { AppError, NotFoundError } from '@/infrastructure/errors';
+import { IClientRepository, IOrderRepository, IProductRepository, IShippingMethodRepository } from '@/infrastructure/ports';
+import type { Order } from '@/domain/orders/order.entity';
+import { calculateLineTotal, calculateOrderTotals } from '../shared/calculations';
 import { notifyOrderCreated } from '../shared/order.events';
-import { toOrderResponse } from '../shared/order/order.mapper';
-import { OrderResponseDTO } from '../shared/order/order.response';
 import { generateOrderNumber } from '../shared/generate-order-number';
-import { CreateOrderDTO, CreateOrderItemPersist } from './create-order.model';
+import type { CreateOrderItemPayload } from '@/persistence/repositories/orders/types/payload/order.payload';
+import { CreateOrderDTO } from './create-order.model';
 
 export class CreateOrderUseCase {
   constructor(
@@ -23,12 +20,12 @@ export class CreateOrderUseCase {
    * Snapshots current product prices, applies store tax/discount, and persists totals.
    * Idempotent when the same idempotencyKey already exists.
    */
-  async execute(data: CreateOrderDTO): Promise<OrderResponseDTO> {
+  async execute(data: CreateOrderDTO): Promise<Order> {
     if (!data.idempotencyKey?.trim()) {
       throw new AppError('La clave de idempotencia es obligatoria.');
     }
     if (!data.shippingAddress?.trim()) {
-      throw new AppError('La dirección de envío es obligatoria.');
+      throw new AppError('La direcciÃ³n de envÃ­o es obligatoria.');
     }
     if (!data.items?.length) {
       throw new AppError('El pedido debe incluir al menos un producto.');
@@ -36,24 +33,24 @@ export class CreateOrderUseCase {
 
     const existing = await this.orderRepository.getByIdempotencyKey(data.idempotencyKey.trim());
     if (existing) {
-      return toOrderResponse(existing);
+      return existing;
     }
 
     const client = await this.clientRepository.getById(data.clientId);
     if (!client) {
-      throw new NotFoundError('No se encontró el cliente.');
+      throw new NotFoundError('No se encontrÃ³ el cliente.');
     }
 
     let shippingPrice = 0;
     if (data.shippingMethodId) {
       const shipping = await this.shippingMethodRepository.getById(data.shippingMethodId);
       if (!shipping) {
-        throw new NotFoundError('No se encontró el método de envío.');
+        throw new NotFoundError('No se encontrÃ³ el mÃ©todo de envÃ­o.');
       }
-      shippingPrice = Number(shipping.price.toString());
+      shippingPrice = Number(shipping.price);
     }
 
-    const items: CreateOrderItemPersist[] = [];
+    const items: CreateOrderItemPayload[] = [];
     for (const line of data.items) {
       if (!Number.isInteger(line.quantity) || line.quantity < 1) {
         throw new AppError('La cantidad de cada producto debe ser un entero mayor a 0.');
@@ -61,13 +58,13 @@ export class CreateOrderUseCase {
 
       const product = await this.productRepository.getById(line.productId);
       if (!product) {
-        throw new NotFoundError(`No se encontró el producto ${line.productId}.`);
+        throw new NotFoundError(`No se encontrÃ³ el producto ${line.productId}.`);
       }
       if (!product.isActive) {
-        throw new AppError(`El producto ${product.name} no está activo.`);
+        throw new AppError(`El producto ${product.name} no estÃ¡ activo.`);
       }
 
-      const unitPrice = Number(product.price.toString());
+      const unitPrice = Number(product.price);
       items.push({
         productId: product.id,
         quantity: line.quantity,
@@ -99,6 +96,6 @@ export class CreateOrderUseCase {
     });
 
     notifyOrderCreated(order);
-    return toOrderResponse(order);
+    return order;
   }
 }

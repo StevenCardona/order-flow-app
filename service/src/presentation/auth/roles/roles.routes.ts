@@ -1,6 +1,5 @@
-import { authenticate } from '@/infrastructure/middleware/authenticate.middleware';
-import { authorize } from '@/infrastructure/middleware/authorize.middleware';
-import { UserRoleName } from '@/persistence/types/constants/user-role-name';
+import { authenticate, authorize } from '@/infrastructure/auth';
+import { UserRoleName } from '@/domain/auth/roles/role.constants';
 import { Router } from 'express';
 import { rolesController } from './roles.composition';
 

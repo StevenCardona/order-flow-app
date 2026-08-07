@@ -1,8 +1,6 @@
-import { ConflictError, NotFoundError } from '@/infrastructure/errors/app-errors';
-import { ICategoryRepository } from '@/persistence/types/interfaces/categories/icategory.repository';
-import { IProductRepository } from '@/persistence/types/interfaces/products/iproduct.repository';
-import { toProductResponse } from '../shared/product.mapper';
-import { ProductResponseDTO } from '../shared/product.response';
+import { ConflictError, NotFoundError } from '@/infrastructure/errors';
+import type { Product } from '@/domain/products/product.entity';
+import { ICategoryRepository, IProductRepository } from '@/infrastructure/ports';
 import { UpdateProductDTO } from './update-product.model';
 
 export class UpdateProductUseCase {
@@ -15,20 +13,20 @@ export class UpdateProductUseCase {
    * Updates an existing product after validating presence, category, and SKU.
    * @param id - Product ID
    * @param data - Partial update payload
-   * @returns Updated product response DTO
+   * @returns Updated product with includes loaded
    */
-  async execute(id: string, data: UpdateProductDTO): Promise<ProductResponseDTO> {
+  async execute(id: string, data: UpdateProductDTO): Promise<Product> {
     // Validate product exists
     const existing = await this.repository.getById(id);
     if (!existing) {
-      throw new NotFoundError('No se encontró el producto.');
+      throw new NotFoundError('No se encontrÃ³ el producto.');
     }
 
     // Validate category when changed
     if (data.categoryId !== undefined && data.categoryId !== existing.categoryId) {
       const category = await this.categoryRepository.getById(data.categoryId);
       if (!category) {
-        throw new NotFoundError('No se encontró la categoría.');
+        throw new NotFoundError('No se encontrÃ³ la categorÃ­a.');
       }
     }
 
@@ -41,8 +39,6 @@ export class UpdateProductUseCase {
     }
 
     // Persist update
-    const product = await this.repository.update(id, data);
-    // Map to response DTO
-    return toProductResponse(product);
+    return this.repository.update(id, data);
   }
 }

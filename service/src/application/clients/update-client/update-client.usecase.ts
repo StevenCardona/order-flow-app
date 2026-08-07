@@ -1,8 +1,7 @@
-import { AppError, NotFoundError } from '@/infrastructure/errors/app-errors';
+import { AppError, NotFoundError } from '@/infrastructure/errors';
 import { isValidGender } from '@/infrastructure/utils';
-import { IClientRepository } from '@/persistence/types/interfaces/clients/iclient.repository';
-import { toClientResponse } from '../shared/client.mapper';
-import { ClientResponseDTO } from '../shared/client.response';
+import type { Client } from '@/domain/clients/client.entity';
+import { IClientRepository } from '@/infrastructure/ports';
 import { UpdateClientDTO } from './update-client.model';
 
 export class UpdateClientUseCase {
@@ -12,9 +11,9 @@ export class UpdateClientUseCase {
    * Updates a client after validating existence and gender when provided.
    * @param id - Client identifier to update.
    * @param data - Partial update payload from the API.
-   * @returns Mapped client response DTO for the controller.
+   * @returns Updated client with audit includes.
    */
-  async execute(id: string, data: UpdateClientDTO): Promise<ClientResponseDTO> {
+  async execute(id: string, data: UpdateClientDTO): Promise<Client> {
     // Ensure the client exists.
     const existing = await this.repository.getById(id);
     if (!existing) {
@@ -27,9 +26,6 @@ export class UpdateClientUseCase {
     }
 
     // Persist the client updates.
-    const client = await this.repository.update(id, data);
-
-    // Map the persisted entity to the API response DTO.
-    return toClientResponse(client);
+    return this.repository.update(id, data);
   }
 }

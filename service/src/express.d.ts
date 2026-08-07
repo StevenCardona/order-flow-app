@@ -1,4 +1,4 @@
-import type { JwtPayload } from './infrastructure/config/jwt-payload.config';
+import type { JwtPayload } from './infrastructure/auth';
 
 declare global {
   namespace Express {

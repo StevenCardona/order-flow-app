@@ -3,11 +3,16 @@ import { CreateProductUseCase } from '@/application/products/create-product/crea
 import { GetPopularProductsUseCase } from '@/application/products/get-popular-products/get-popular-products.usecase';
 import { GetProductByIdUseCase } from '@/application/products/get-product-by-id/get-product-by-id.usecase';
 import { GetProductListUseCase } from '@/application/products/get-product-list/get-product-list.usecase';
-import { GetProductsPaginatedRequest } from '@/application/products/get-products-paginated/get-products-paginated.model';
 import { GetProductsPaginatedUseCase } from '@/application/products/get-products-paginated/get-products-paginated.usecase';
-import { UpdateProductDTO } from '@/application/products/update-product/update-product.model';
 import { UpdateProductUseCase } from '@/application/products/update-product/update-product.usecase';
-import { parseOptionalBoolean, parsePositiveInt } from '@/infrastructure/utils';
+import { toPopularProductResponse } from './output/popular-product.mapper';
+import { toProductResponse } from './output/product.mapper';
+import { createProductRequest } from './request/create-product.request';
+import { getPopularProductsRequest } from './request/get-popular-products.request';
+import { getProductByIdRequest } from './request/get-product-by-id.request';
+import { getProductsListRequest } from './request/get-products-list.request';
+import { getProductsPaginatedRequest } from './request/get-products-paginated.request';
+import { updateProductRequest } from './request/update-product.request';
 
 export class ProductsController {
   constructor(
@@ -21,9 +26,10 @@ export class ProductsController {
 
   getProductsList = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const activeOnly = parseOptionalBoolean(req.query.isActive) === true;
+      const activeOnly = getProductsListRequest(req);
       const result = await this.getProductListUseCase.execute(activeOnly);
-      return res.status(200).json({ success: true, data: result });
+      const data = result.map(toProductResponse);
+      return res.status(200).json({ success: true, data });
     } catch (error) {
       next(error);
     }
@@ -31,32 +37,10 @@ export class ProductsController {
 
   getProductsPaginated = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const isActive = parseOptionalBoolean(req.query.isActive);
-      const categoryId =
-        typeof req.query.categoryId === 'string' && req.query.categoryId.trim() !== ''
-          ? req.query.categoryId
-          : undefined;
-
-      const request: GetProductsPaginatedRequest = {
-        page: parsePositiveInt(req.query.page, 1),
-        pageSize: parsePositiveInt(req.query.pageSize, 10),
-        order: req.query.order === 'asc' || req.query.order === 'desc' ? req.query.order : undefined,
-        orderBy: typeof req.query.orderBy === 'string' ? req.query.orderBy : undefined,
-        searchTerm: typeof req.query.searchTerm === 'string' ? req.query.searchTerm : undefined,
-      };
-
-      if (isActive !== undefined || categoryId !== undefined) {
-        request.filters = {};
-        if (isActive !== undefined) {
-          request.filters.isActive = isActive;
-        }
-        if (categoryId !== undefined) {
-          request.filters.categoryId = categoryId;
-        }
-      }
-
+      const request = getProductsPaginatedRequest(req);
       const result = await this.getProductsPaginatedUseCase.execute(request);
-      return res.status(200).json({ success: true, data: result });
+      const data = { ...result, data: result.data.map(toProductResponse) };
+      return res.status(200).json({ success: true, data });
     } catch (error) {
       next(error);
     }
@@ -64,10 +48,10 @@ export class ProductsController {
 
   getPopularProducts = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const result = await this.getPopularProductsUseCase.execute({
-        limit: parsePositiveInt(req.query.limit, 10),
-      });
-      return res.status(200).json({ success: true, data: result });
+      const request = getPopularProductsRequest(req);
+      const result = await this.getPopularProductsUseCase.execute(request);
+      const data = result.map(toPopularProductResponse);
+      return res.status(200).json({ success: true, data });
     } catch (error) {
       next(error);
     }
@@ -75,9 +59,10 @@ export class ProductsController {
 
   getProductById = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const id = String(req.params.id);
+      const id = getProductByIdRequest(req);
       const result = await this.getProductByIdUseCase.execute(id);
-      return res.status(200).json({ success: true, data: result });
+      const data = toProductResponse(result);
+      return res.status(200).json({ success: true, data });
     } catch (error) {
       next(error);
     }
@@ -85,23 +70,10 @@ export class ProductsController {
 
   createProduct = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const result = await this.createProductUseCase.execute({
-        categoryId: req.body.categoryId,
-        name: req.body.name,
-        description: req.body.description ?? null,
-        sku: req.body.sku,
-        stock: req.body.stock,
-        price: String(req.body.price),
-        comparedPrice:
-          req.body.comparedPrice === undefined || req.body.comparedPrice === null
-            ? null
-            : String(req.body.comparedPrice),
-        weight: req.body.weight === undefined || req.body.weight === null ? null : String(req.body.weight),
-        isFragile: req.body.isFragile,
-        imageUrl: req.body.imageUrl ?? null,
-        createdBy: req.user!.sub,
-      });
-      return res.status(201).json({ success: true, data: result });
+      const request = createProductRequest(req);
+      const result = await this.createProductUseCase.execute(request);
+      const data = toProductResponse(result);
+      return res.status(201).json({ success: true, data });
     } catch (error) {
       next(error);
     }
@@ -109,47 +81,10 @@ export class ProductsController {
 
   updateProduct = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const id = String(req.params.id);
-      const payload: UpdateProductDTO = {
-        updatedBy: req.user?.sub ?? null,
-      };
-
-      if (req.body.categoryId !== undefined) {
-        payload.categoryId = req.body.categoryId;
-      }
-      if (req.body.name !== undefined) {
-        payload.name = req.body.name;
-      }
-      if (req.body.description !== undefined) {
-        payload.description = req.body.description ?? null;
-      }
-      if (req.body.sku !== undefined) {
-        payload.sku = req.body.sku;
-      }
-      if (req.body.stock !== undefined) {
-        payload.stock = req.body.stock;
-      }
-      if (req.body.price !== undefined) {
-        payload.price = String(req.body.price);
-      }
-      if (req.body.comparedPrice !== undefined) {
-        payload.comparedPrice = req.body.comparedPrice === null ? null : String(req.body.comparedPrice);
-      }
-      if (req.body.weight !== undefined) {
-        payload.weight = req.body.weight === null ? null : String(req.body.weight);
-      }
-      if (req.body.isFragile !== undefined) {
-        payload.isFragile = req.body.isFragile;
-      }
-      if (req.body.isActive !== undefined) {
-        payload.isActive = req.body.isActive;
-      }
-      if (req.body.imageUrl !== undefined) {
-        payload.imageUrl = req.body.imageUrl ?? null;
-      }
-
+      const { id, payload } = updateProductRequest(req);
       const result = await this.updateProductUseCase.execute(id, payload);
-      return res.status(200).json({ success: true, data: result });
+      const data = toProductResponse(result);
+      return res.status(200).json({ success: true, data });
     } catch (error) {
       next(error);
     }
