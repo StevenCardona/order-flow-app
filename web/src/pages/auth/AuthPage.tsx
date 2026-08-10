@@ -8,9 +8,5 @@ export const AuthPage = () => {
     return null;
   }
 
-  return (
-    <div>
-      <AuthView mode={mode} />
-    </div>
-  );
+  return <AuthView mode={mode} />;
 };
