@@ -29,6 +29,7 @@ app.use(express.urlencoded({ extended: false, limit: '100kb' }));
 
 app.use('/api/v1/auth/login', loginRateLimiter, loginRoutes);
 app.use('/api/v1/auth/logout', logoutRoutes);
+
 app.use('/api/v1/auth/users', usersRoutes);
 app.use('/api/v1/auth/roles', rolesRoutes);
 app.use('/api/v1/categories', categoriesRoutes);

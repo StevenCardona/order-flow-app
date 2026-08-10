@@ -1,0 +1,216 @@
+/*
+  OrderFlow — Componentes BEM sobre Tailwind
+  ─────────────────────────────────────────
+  Importa DESPUÉS de theme.css en tu entry CSS:
+
+    @import "tailwindcss";
+    @import "./theme.css";
+    @import "./components.css";
+
+  Convención BEM: .bloque, .bloque__elemento, .bloque--modificador
+  Cada clase usa @apply con las utilidades generadas por theme.css,
+  así defines el estilo UNA sola vez y lo reusas por nombre, en vez
+  de repetir 8 clases de Tailwind cada vez que pones un botón.
+
+  Uso en JSX:
+    <button className="btn btn--primary">Guardar</button>
+    <span className="badge badge--pending">Pendiente</span>
+*/
+
+/* ============================================================
+   BOTONES
+   ============================================================ */
+.btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-md
+         px-4 py-2 text-sm font-medium
+         transition-colors duration-150
+         focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2
+         disabled:pointer-events-none disabled:opacity-50;
+}
+
+.btn--primary {
+  @apply bg-primary-600 text-white
+         hover:bg-primary-700
+         focus-visible:ring-primary-500;
+}
+
+.btn--secondary {
+  @apply bg-neutral-100 text-neutral-800 border border-neutral-300
+         hover:bg-neutral-200
+         focus-visible:ring-neutral-400;
+}
+
+.btn--ghost {
+  @apply bg-transparent text-primary-700
+         hover:bg-primary-50
+         focus-visible:ring-primary-500;
+}
+
+.btn--danger {
+  @apply bg-danger text-white
+         hover:opacity-90
+         focus-visible:ring-danger;
+}
+
+.btn--sm {
+  @apply px-3 py-1.5 text-xs;
+}
+
+.btn--icon {
+  @apply p-2;
+}
+
+/* ============================================================
+   BADGES DE ESTADO (pedido)
+   ============================================================ */
+.badge {
+  @apply inline-flex items-center gap-1.5 rounded-full border
+         px-2.5 py-1 text-xs font-medium;
+}
+
+.badge--pending {
+  background-color: var(--color-status-pending-bg);
+  border-color: var(--color-status-pending-bd);
+  color: var(--color-status-pending);
+}
+
+.badge--processing {
+  background-color: var(--color-status-processing-bg);
+  border-color: var(--color-status-processing-bd);
+  color: var(--color-status-processing);
+}
+
+.badge--shipped {
+  background-color: var(--color-status-shipped-bg);
+  border-color: var(--color-status-shipped-bd);
+  color: var(--color-status-shipped);
+}
+
+.badge--delivered {
+  background-color: var(--color-status-delivered-bg);
+  border-color: var(--color-status-delivered-bd);
+  color: var(--color-status-delivered);
+}
+
+.badge--cancelled {
+  background-color: var(--color-status-cancelled-bg);
+  border-color: var(--color-status-cancelled-bd);
+  color: var(--color-status-cancelled);
+}
+
+/* ============================================================
+   CARD (producto, pedido, cliente)
+   ============================================================ */
+.card {
+  @apply rounded-lg border border-neutral-200 bg-white shadow-sm;
+}
+
+.card__header {
+  @apply flex items-center justify-between border-b border-neutral-200 px-4 py-3;
+}
+
+.card__title {
+  @apply text-sm font-semibold text-neutral-900;
+}
+
+.card__body {
+  @apply px-4 py-4;
+}
+
+.card__footer {
+  @apply flex items-center justify-end gap-2 border-t border-neutral-200 px-4 py-3;
+}
+
+.card--interactive {
+  @apply cursor-pointer transition-shadow hover:shadow-md;
+}
+
+/* ============================================================
+   FORM FIELD (React Hook Form + Zod)
+   ============================================================ */
+.form-field {
+  @apply flex flex-col gap-1.5;
+}
+
+.form-field__label {
+  @apply text-sm font-medium text-neutral-700;
+}
+
+.form-field__label--required::after {
+  content: " *";
+  @apply text-danger;
+}
+
+.form-field__input {
+  @apply w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm
+         text-neutral-900 placeholder:text-neutral-400
+         focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500;
+}
+
+.form-field__input--error {
+  @apply border-danger focus:border-danger focus:ring-danger;
+}
+
+.form-field__hint {
+  @apply text-xs text-neutral-500;
+}
+
+.form-field__error {
+  @apply text-xs text-danger;
+}
+
+/* ============================================================
+   TABLA (listado de pedidos/productos/clientes)
+   ============================================================ */
+.table {
+  @apply w-full border-collapse text-sm;
+}
+
+.table__head-cell {
+  @apply border-b border-neutral-200 bg-neutral-50 px-4 py-2.5
+         text-left text-xs font-semibold uppercase tracking-wide text-neutral-500;
+}
+
+.table__row {
+  @apply border-b border-neutral-100 hover:bg-neutral-50;
+}
+
+.table__cell {
+  @apply px-4 py-3 text-neutral-800;
+}
+
+.table__cell--price {
+  @apply font-mono tabular-nums text-neutral-900;
+}
+
+/* ============================================================
+   ALERT / BANNER (usar además de los toasts de Sonner, para
+   mensajes persistentes dentro de un formulario o página)
+   ============================================================ */
+.alert {
+  @apply flex items-start gap-3 rounded-md border px-4 py-3 text-sm;
+}
+
+.alert--success {
+  background-color: var(--color-success-bg);
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+
+.alert--warning {
+  background-color: var(--color-warning-bg);
+  border-color: var(--color-warning);
+  color: var(--color-warning);
+}
+
+.alert--danger {
+  background-color: var(--color-danger-bg);
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.alert--info {
+  background-color: var(--color-info-bg);
+  border-color: var(--color-info);
+  color: var(--color-info);
+}

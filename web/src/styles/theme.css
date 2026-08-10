@@ -1,0 +1,222 @@
+/*
+  OrderFlow — Tema de colores (Tailwind v4, CSS-first config)
+  ─────────────────────────────────────────────────────────
+  Importa este archivo DESPUÉS de "tailwindcss" en tu entry CSS
+  (normalmente src/index.css):
+
+    @import "tailwindcss";
+    @import "./theme.css";
+
+  Tailwind v4 genera automáticamente las utilidades a partir de
+  las variables --color-* definidas dentro de @theme. Por ejemplo,
+  --color-primary-600 te da: bg-primary-600, text-primary-600,
+  border-primary-600, ring-primary-600, etc. — sin tocar más config.
+
+  Concepto de la paleta: "manifiesto de envío / hoja de pedido".
+  - primary  ("ink")   → el azul-tinta con el que se firma/escribe un pedido.
+    Botones primarios, links, focus rings, elementos interactivos.
+  - accent   ("stamp") → el ámbar de un sello de "recibido".
+    Resaltados, badges informativos, hover secundarios — nunca para
+    texto de cuerpo largo.
+  - neutral  ("paper") → gris cálido, no gris frío de plantilla.
+    Fondos, bordes, texto secundario.
+  - status.* → colores de estado de pedido, deliberadamente distintos
+    de primary/accent para que un badge de estado nunca se confunda
+    con un botón de acción.
+
+  Nota: --color-accent (semántico shadcn, hover sutil) convive con
+  la escala stamp accent-50…950 (bg-accent-500, etc.).
+*/
+
+@theme {
+  /* ============ PRIMARY — "Ink" ============ */
+  --color-primary-50: #f1f5fb;
+  --color-primary-100: #dce7f5;
+  --color-primary-200: #b9cfeb;
+  --color-primary-300: #8fb0dc;
+  --color-primary-400: #5d86c4;
+  --color-primary-500: #395f9e; /* base */
+  --color-primary-600: #2c4a80;
+  --color-primary-700: #233b67;
+  --color-primary-800: #1c2f52;
+  --color-primary-900: #16253f;
+  --color-primary-950: #0d1729;
+
+  /* ============ ACCENT — "Stamp" ============ */
+  --color-accent-50: #fdf6ec;
+  --color-accent-100: #faeacb;
+  --color-accent-200: #f3d08d;
+  --color-accent-300: #eab35a;
+  --color-accent-400: #dc9736;
+  --color-accent-500: #c17f27; /* base */
+  --color-accent-600: #9c6620;
+  --color-accent-700: #7a501a;
+  --color-accent-800: #5c3c15;
+  --color-accent-900: #402a0f;
+  --color-accent-950: #271a09;
+
+  /* ============ NEUTRAL — "Paper" ============ */
+  --color-neutral-50: #fafaf8;
+  --color-neutral-100: #f2f1ed;
+  --color-neutral-200: #e4e2db;
+  --color-neutral-300: #cfccc0;
+  --color-neutral-400: #a6a190;
+  --color-neutral-500: #7d7869;
+  --color-neutral-600: #5f5b4f;
+  --color-neutral-700: #47443b;
+  --color-neutral-800: #302e28;
+  --color-neutral-900: #1e1d19;
+  --color-neutral-950: #121110;
+
+  /* ============ ESTADOS DE PEDIDO ============ */
+  /* pending — recién creado */
+  --color-status-pending: #c17f27;
+  --color-status-pending-bg: #fdf6ec;
+  --color-status-pending-bd: #eab35a;
+
+  /* processing — en preparación */
+  --color-status-processing: #395f9e;
+  --color-status-processing-bg: #f1f5fb;
+  --color-status-processing-bd: #8fb0dc;
+
+  /* shipped — despachado (color propio, ni primary ni accent) */
+  --color-status-shipped: #2c8c7c;
+  --color-status-shipped-bg: #eaf6f3;
+  --color-status-shipped-bd: #7fbdb1;
+
+  /* delivered — entregado */
+  --color-status-delivered: #3e8e4f;
+  --color-status-delivered-bg: #eef7ee;
+  --color-status-delivered-bd: #8fc49b;
+
+  /* cancelled — cancelado */
+  --color-status-cancelled: #b3432f;
+  --color-status-cancelled-bg: #fbeeeb;
+  --color-status-cancelled-bd: #e19985;
+
+  /* ============ SEMÁNTICOS DE UI (formularios, alerts) ============ */
+  --color-success: #3e8e4f;
+  --color-success-bg: #eef7ee;
+  --color-warning: #c17f27;
+  --color-warning-bg: #fdf6ec;
+  --color-danger: #b3432f;
+  --color-danger-bg: #fbeeeb;
+  --color-info: #395f9e;
+  --color-info-bg: #f1f5fb;
+
+  /* ============ TIPOGRAFÍA ============ */
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+/* ============ shadcn semantic tokens → OrderFlow ============ */
+:root {
+  --background: #fafaf8;
+  --foreground: #1e1d19;
+  --card: #ffffff;
+  --card-foreground: #1e1d19;
+  --popover: #ffffff;
+  --popover-foreground: #1e1d19;
+  --primary: #2c4a80;
+  --primary-foreground: #ffffff;
+  --secondary: #f2f1ed;
+  --secondary-foreground: #302e28;
+  --muted: #f2f1ed;
+  --muted-foreground: #7d7869;
+  --accent: #fdf6ec;
+  --accent-foreground: #7a501a;
+  --destructive: #b3432f;
+  --border: #e4e2db;
+  --input: #e4e2db;
+  --ring: #395f9e;
+  --chart-1: #2c4a80;
+  --chart-2: #c17f27;
+  --chart-3: #2c8c7c;
+  --chart-4: #3e8e4f;
+  --chart-5: #5d86c4;
+  --radius: 0.5rem;
+  --sidebar: #fafaf8;
+  --sidebar-foreground: #1e1d19;
+  --sidebar-primary: #2c4a80;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f2f1ed;
+  --sidebar-accent-foreground: #302e28;
+  --sidebar-border: #e4e2db;
+  --sidebar-ring: #395f9e;
+}
+
+.dark {
+  --background: #121110;
+  --foreground: #f2f1ed;
+  --card: #1e1d19;
+  --card-foreground: #f2f1ed;
+  --popover: #1e1d19;
+  --popover-foreground: #f2f1ed;
+  --primary: #8fb0dc;
+  --primary-foreground: #0d1729;
+  --secondary: #302e28;
+  --secondary-foreground: #f2f1ed;
+  --muted: #302e28;
+  --muted-foreground: #a6a190;
+  --accent: #271a09;
+  --accent-foreground: #faeacb;
+  --destructive: #e19985;
+  --border: rgb(255 255 255 / 10%);
+  --input: rgb(255 255 255 / 15%);
+  --ring: #5d86c4;
+  --chart-1: #8fb0dc;
+  --chart-2: #eab35a;
+  --chart-3: #7fbdb1;
+  --chart-4: #8fc49b;
+  --chart-5: #b9cfeb;
+  --sidebar: #1e1d19;
+  --sidebar-foreground: #f2f1ed;
+  --sidebar-primary: #8fb0dc;
+  --sidebar-primary-foreground: #0d1729;
+  --sidebar-accent: #302e28;
+  --sidebar-accent-foreground: #f2f1ed;
+  --sidebar-border: rgb(255 255 255 / 10%);
+  --sidebar-ring: #5d86c4;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  --font-heading: var(--font-sans);
+}
