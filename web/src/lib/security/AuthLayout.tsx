@@ -2,10 +2,10 @@ import { Outlet } from 'react-router-dom';
 
 import { AdminSidebar } from '@/components/menu/AdminSidebar';
 import { TopNavbar } from '@/components/menu/TopNavbar';
-import { DetailPanelProvider } from '@/components/panels/DetailPanelProvider';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { VIEW_MODES } from '@/lib/types';
+import { DetailPanelProvider } from '@/components/custom/panels/DetailPanelProvider';
 
 export const AuthLayout = () => {
   const roleName = useAuthStore((state) => state.user?.roleName);

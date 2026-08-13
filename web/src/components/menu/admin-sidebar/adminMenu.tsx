@@ -14,35 +14,6 @@ import type { MenuItem } from '@/components/menu/types/menu.types';
 
 export const adminMenu: MenuItem[] = [
   {
-    key: 'dashboard',
-    label: 'Dashboard',
-    title: 'Dashboard',
-    icon: LayoutDashboard,
-    path: '/',
-  },
-  {
-    key: 'sales',
-    label: 'Ventas',
-    title: 'Ventas',
-    icon: ClipboardList,
-    children: [
-      {
-        key: 'orders',
-        label: 'Pedidos',
-        title: 'Pedidos',
-        icon: ClipboardList,
-        path: '/orders',
-      },
-      {
-        key: 'clients',
-        label: 'Clientes',
-        title: 'Clientes',
-        icon: Users,
-        path: '/clients',
-      },
-    ],
-  },
-  {
     key: 'catalog',
     label: 'Catálogo',
     title: 'Catálogo',

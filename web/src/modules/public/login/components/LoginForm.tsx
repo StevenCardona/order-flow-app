@@ -2,14 +2,10 @@ import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Mail, Lock, Loader2 } from 'lucide-react';
 
-import { AppLogo } from '@/components/brand/AppLogo';
+import { AppLogo } from '@/components/custom/brand/AppLogo';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from '@/components/ui/input-group';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Label } from '@/components/ui/label';
 import { loginSchema, type LoginFormValues } from '../types/loginSchema';
 

@@ -1,6 +1,5 @@
 import * as React from 'react';
-
-import { DetailPanel } from '@/components/panels/DetailPanel';
+import { DetailPanel } from './DetailPanel';
 
 type DetailPanelContextValue = {
   open: boolean;

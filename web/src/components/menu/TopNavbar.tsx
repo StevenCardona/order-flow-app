@@ -1,4 +1,4 @@
-import { AppLogo } from '@/components/brand/AppLogo';
+import { AppLogo } from '@/components/custom/brand/AppLogo';
 import { GeneralNavLinks } from '@/components/menu/top-navbar/GeneralNavLinks';
 import { UserMenu } from '@/components/menu/UserMenu';
 import { SidebarTrigger } from '@/components/ui/sidebar';

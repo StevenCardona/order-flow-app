@@ -1,4 +1,4 @@
-import { ClipboardList, Home } from 'lucide-react';
+import { ClipboardList, Home, Users } from 'lucide-react';
 
 import type { MenuItem } from '@/components/menu/types/menu.types';
 
@@ -16,5 +16,12 @@ export const generalMenu: MenuItem[] = [
     title: 'Pedidos',
     icon: ClipboardList,
     path: '/orders',
+  },
+  {
+    key: 'clients',
+    label: 'Clientes',
+    title: 'Clientes',
+    icon: Users,
+    path: '/clients',
   },
 ];
