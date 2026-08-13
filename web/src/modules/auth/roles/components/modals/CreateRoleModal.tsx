@@ -1,5 +1,11 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { useState } from 'react';
+import { Plus } from 'lucide-react';
+import { toast } from 'sonner';
+
+import { FormDialog } from '@/components/form-dialog';
+import { getApiErrorMessage } from '@/lib/apis/api';
+import CreateRoleForm from '../../forms/CreateRoleForm';
+import { useCreateRole } from '../../hooks/useCreateRole';
+import type { CreateRoleFormValues } from '../../types/roleFormSchema';
 
 interface CreateRoleModalProps {
   open: boolean;
@@ -7,29 +13,43 @@ interface CreateRoleModalProps {
 }
 
 export default function CreateRoleModal({ onOpenChange, open }: CreateRoleModalProps) {
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const { mutate, isPending } = useCreateRole();
 
-  const handleOpenChange = (nextOpen: boolean) => {
-    if (!nextOpen) {
-      // createForm.reset();
-      setErrorMessage(null);
-    }
-    onOpenChange(nextOpen);
+  const handleCancel = () => {
+    if (isPending) return;
+    onOpenChange(false);
+  };
+
+  const handleSubmit = (values: CreateRoleFormValues) => {
+    mutate(
+      {
+        name: values.name,
+        description: values.description?.trim() ? values.description.trim() : null,
+        createdBy: null,
+      },
+      {
+        onSuccess: () => {
+          toast.success('Rol creado');
+          onOpenChange(false);
+        },
+        onError: (error) => {
+          toast.error(getApiErrorMessage(error, 'No se pudo crear el rol. Inténtalo de nuevo.'));
+        },
+      },
+    );
   };
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Crear Rol</DialogTitle>
-        </DialogHeader>
-
-        {errorMessage ? (
-          <p className="text-sm text-destructive" role="alert">
-            {errorMessage}
-          </p>
-        ) : null}
-      </DialogContent>
-    </Dialog>
+    <FormDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Crear rol"
+      description="Define un nuevo rol para controlar el acceso en la aplicación."
+      icon={Plus}
+      size="md"
+      isSubmitting={isPending}
+    >
+      <CreateRoleForm onSubmit={handleSubmit} onCancel={handleCancel} isSubmitting={isPending} />
+    </FormDialog>
   );
 }

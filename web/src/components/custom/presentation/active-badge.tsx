@@ -16,7 +16,7 @@ export function ActiveStatusBadge({
   className,
 }: ActiveStatusBadgeProps) {
   return (
-    <Badge variant={isActive ? 'default' : 'secondary'} className={className}>
+    <Badge variant={isActive ? 'default' : 'destructive'} className={className}>
       {isActive ? <CheckCircle2 /> : <XCircle />}
       {isActive ? activeLabel : inactiveLabel}
     </Badge>

@@ -16,9 +16,9 @@ export default function RolesTable({ allRoles, handleSelectRoleId }: RolesTableP
 
   const columns = [
     <TableHead key="rol">Rol</TableHead>,
-    <TableHead key="usuarios">Del Sistema</TableHead>,
-    <TableHead key="usuarios">Estado</TableHead>,
-    <TableHead key="acciones">Acciones</TableHead>,
+    <TableHead key="system-role">Del Sistema</TableHead>,
+    <TableHead key="status">Estado</TableHead>,
+    <TableHead key="acctions">Acciones</TableHead>,
   ];
 
   return (
