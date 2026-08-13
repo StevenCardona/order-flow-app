@@ -7,6 +7,7 @@ import { AuthPage } from './pages/auth/AuthPage';
 import { useAuthStore } from './lib/stores/authStore';
 import { VIEW_MODES } from './lib/types';
 import RolesPage from './pages/auth/roles/RolesPage';
+import UsersPage from './pages/auth/users/UsersPage';
 
 function App() {
   const roleName = useAuthStore((state) => state.user?.roleName);
@@ -37,7 +38,7 @@ function App() {
 
                 <Route path="/shipping-methods" element={<>Métodos de envío</>} />
 
-                <Route path="/users" element={<>Usuarios</>} />
+                <Route path="/users" element={<UsersPage />} />
                 <Route path="/roles" element={<RolesPage />} />
               </>
             )}

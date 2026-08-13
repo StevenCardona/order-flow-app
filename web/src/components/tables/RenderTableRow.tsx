@@ -2,9 +2,9 @@ import type { Role } from '@/modules/auth/roles/types/Roles';
 import { TableSkeleton } from './TableSkeleton';
 import { TableCell, TableRow } from '@/components/ui/table';
 
-export interface RenderTableRowProps {
+export interface RenderTableRowProps<T> {
   error: Error | null;
-  data: Role[];
+  data: T[];
   columnCount: number;
   emptyMessage: string;
   isLoading: boolean;
@@ -13,7 +13,7 @@ export interface RenderTableRowProps {
   children: React.ReactElement[];
 }
 
-export default function RenderTableRow({
+export default function RenderTableRow<T>({
   error,
   data,
   columnCount,
@@ -22,7 +22,7 @@ export default function RenderTableRow({
   isLoading,
   isSuccess,
   children,
-}: RenderTableRowProps) {
+}: RenderTableRowProps<T>) {
   if (isError && error) {
     return (
       <TableRow>
