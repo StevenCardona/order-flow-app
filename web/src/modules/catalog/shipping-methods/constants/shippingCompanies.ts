@@ -19,7 +19,7 @@ export const SHIPPING_COMPANIES: ShippingCompanyCatalogItem[] = [
     id: 'servientrega',
     name: 'Servientrega',
     logoUrl: '/shipping-companies/servientrega.svg',
-    brandColor: '#E30613',
+    brandColor: '#009A44',
     method: {
       name: 'Servientrega estándar',
       description: 'Envío nacional puerta a puerta',
@@ -32,7 +32,7 @@ export const SHIPPING_COMPANIES: ShippingCompanyCatalogItem[] = [
     id: 'coordinadora',
     name: 'Coordinadora',
     logoUrl: '/shipping-companies/coordinadora.svg',
-    brandColor: '#F15A22',
+    brandColor: '#1063AC',
     method: {
       name: 'Coordinadora nacional',
       description: 'Despacho a nivel nacional',
@@ -45,7 +45,7 @@ export const SHIPPING_COMPANIES: ShippingCompanyCatalogItem[] = [
     id: 'interrapidisimo',
     name: 'Interrapidisimo',
     logoUrl: '/shipping-companies/interrapidisimo.svg',
-    brandColor: '#FFCC00',
+    brandColor: '#4AEADC',
     method: {
       name: 'Interrapidisimo express',
       description: 'Entrega acelerada',
@@ -71,7 +71,7 @@ export const SHIPPING_COMPANIES: ShippingCompanyCatalogItem[] = [
     id: 'envia',
     name: 'Envia',
     logoUrl: '/shipping-companies/envia.svg',
-    brandColor: '#0057A8',
+    brandColor: '#DA001B',
     method: {
       name: 'Envia nacional',
       description: 'Envío nacional con rastreo',
@@ -84,7 +84,7 @@ export const SHIPPING_COMPANIES: ShippingCompanyCatalogItem[] = [
     id: 'tcc',
     name: 'TCC',
     logoUrl: '/shipping-companies/tcc.svg',
-    brandColor: '#007A3D',
+    brandColor: '#FF002D',
     method: {
       name: 'TCC carga liviana',
       description: 'Transporte de paquetes a nivel nacional',
@@ -97,7 +97,7 @@ export const SHIPPING_COMPANIES: ShippingCompanyCatalogItem[] = [
     id: 'deprisa',
     name: 'Deprisa',
     logoUrl: '/shipping-companies/deprisa.svg',
-    brandColor: '#C8102E',
+    brandColor: '#29519A',
     method: {
       name: 'Deprisa express',
       description: 'Entrega rápida en principales ciudades',
@@ -110,7 +110,7 @@ export const SHIPPING_COMPANIES: ShippingCompanyCatalogItem[] = [
     id: '472',
     name: '4-72',
     logoUrl: '/shipping-companies/472.svg',
-    brandColor: '#0033A0',
+    brandColor: '#0035AD',
     method: {
       name: '4-72 correo certificado',
       description: 'Servicio postal nacional',

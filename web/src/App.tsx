@@ -9,6 +9,7 @@ import { VIEW_MODES } from './lib/types';
 import RolesPage from './pages/auth/roles/RolesPage';
 import UsersPage from './pages/auth/users/UsersPage';
 import ShippingMethodsPage from './pages/catalog/shipping-methods/ShippingMethodsPage';
+import CategoriesPage from './pages/catalog/categories/CategoriesPage';
 import { PageHeader } from './components/page-header';
 
 function App() {
@@ -37,7 +38,7 @@ function App() {
               <>
                 <Route path="catalog">
                   <Route path="products" element={<PageHeader title="Productos" />} />
-                  <Route path="categories" element={<PageHeader title="Categorías" />} />
+                  <Route path="categories" element={<CategoriesPage />} />
                   <Route path="shipping-methods" element={<ShippingMethodsPage />} />
                 </Route>
 
