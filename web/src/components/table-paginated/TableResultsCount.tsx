@@ -14,7 +14,7 @@ export default function TableResultsCount({ page, pageSize, total }: TableResult
 
   return (
     <p className="text-sm text-muted-foreground">
-      Mostrando {from}–{to} de {total}
+      Mostrando {from} – {to} de {total}
     </p>
   );
 }

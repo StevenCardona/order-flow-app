@@ -49,18 +49,10 @@ export default function PaginatedTable<T>({
   searchPlaceholder,
 }: PaginatedTableProps<T>) {
   return (
-    <div className="space-y-3">
+    <div className=" mb-3">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        {onResetFilters ? (
-          <TableFiltersBar filters={filters} onReset={onResetFilters} />
-        ) : (
-          <div />
-        )}
-        <TableSearch
-          value={searchTerm}
-          onChange={onSearchTermChange}
-          placeholder={searchPlaceholder}
-        />
+        {onResetFilters ? <TableFiltersBar filters={filters} onReset={onResetFilters} /> : <div />}
+        <TableSearch value={searchTerm} onChange={onSearchTermChange} placeholder={searchPlaceholder} />
       </div>
 
       <RenderGenericTable
@@ -75,7 +67,7 @@ export default function PaginatedTable<T>({
         {children}
       </RenderGenericTable>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between ">
         <TableResultsCount page={page} pageSize={pageSize} total={total} />
         <div className="flex flex-wrap items-center justify-end gap-3">
           <TablePageSizeSelect pageSize={pageSize} onPageSizeChange={onPageSizeChange} />

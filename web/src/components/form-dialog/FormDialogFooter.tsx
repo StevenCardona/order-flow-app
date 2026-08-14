@@ -26,7 +26,7 @@ export function FormDialogFooter({
   children,
 }: FormDialogFooterProps) {
   return (
-    <DialogFooter className="mt-4">
+    <DialogFooter className="sticky bottom-0 mt-4">
       {children}
       <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
         {cancelLabel}

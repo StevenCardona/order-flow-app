@@ -38,6 +38,5 @@ export interface UpdateUserDTO {
   roleId?: string;
   isActive?: boolean;
   mustChangePassword?: boolean;
-  passwordHash?: string;
   updatedBy?: string | null;
 }

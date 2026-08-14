@@ -14,8 +14,9 @@ export function useUpdateRole() {
   return useMutation({
     mutationFn: (request: Request) => ROLES_APIS.update(request.roleId, request.body),
 
-    onSuccess: () => {
+    onSuccess: (_data, { roleId }) => {
       queryClient.invalidateQueries({ queryKey: RolesKeys.all });
+      queryClient.invalidateQueries({ queryKey: RolesKeys.detail(roleId) });
     },
   });
 }

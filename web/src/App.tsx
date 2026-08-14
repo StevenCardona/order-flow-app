@@ -8,6 +8,7 @@ import { useAuthStore } from './lib/stores/authStore';
 import { VIEW_MODES } from './lib/types';
 import RolesPage from './pages/auth/roles/RolesPage';
 import UsersPage from './pages/auth/users/UsersPage';
+import { PageHeader } from './components/page-header';
 
 function App() {
   const roleName = useAuthStore((state) => state.user?.roleName);
@@ -28,20 +29,29 @@ function App() {
           <Route element={<AuthLayout />}>
             <Route path="/" element={<AuthPage />} />
 
-            <Route path="/orders" element={<>Ordenes</>} />
-            <Route path="/clients" element={<>Clientes</>} />
+            <Route path="/orders" element={<PageHeader title="Pedidos" />} />
+            <Route path="/clients" element={<PageHeader title="Clientes" />} />
 
             {isAdmin && (
               <>
-                <Route path="/products" element={<>Productos</>} />
-                <Route path="/categories" element={<>Categorias</>} />
+                <Route path="catalog">
+                  <Route path="products" element={<PageHeader title="Productos" />} />
+                  <Route path="categories" element={<PageHeader title="Categorías" />} />
+                  <Route path="shipping-methods" element={<PageHeader title="Métodos de envío" />} />
+                </Route>
 
-                <Route path="/shipping-methods" element={<>Métodos de envío</>} />
-
-                <Route path="/users" element={<UsersPage />} />
-                <Route path="/roles" element={<RolesPage />} />
+                <Route path="settings">
+                  <Route path="users" element={<UsersPage />} />
+                  <Route path="roles" element={<RolesPage />} />
+                </Route>
               </>
             )}
+
+            <Route path="/products" element={<Navigate to="/catalog/products" replace />} />
+            <Route path="/categories" element={<Navigate to="/catalog/categories" replace />} />
+            <Route path="/shipping-methods" element={<Navigate to="/catalog/shipping-methods" replace />} />
+            <Route path="/users" element={<Navigate to="/settings/users" replace />} />
+            <Route path="/roles" element={<Navigate to="/settings/roles" replace />} />
           </Route>
         </Route>
 

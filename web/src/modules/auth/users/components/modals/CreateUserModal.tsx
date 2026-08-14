@@ -1,5 +1,10 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { useState } from 'react';
+import { FormDialog } from '@/components/form-dialog';
+import { getApiErrorMessage } from '@/lib/apis/api';
+import { Plus } from 'lucide-react';
+import { toast } from 'sonner';
+import { useCreateUser } from '../../hooks/useCreateUser';
+import type { CreateUserFormValues } from '../../types/userFormSchema';
+import CreateUserForm from '../../forms/CreateUserForm';
 
 interface CreateUserModalProps {
   open: boolean;
@@ -7,29 +12,47 @@ interface CreateUserModalProps {
 }
 
 export default function CreateUserModal({ onOpenChange, open }: CreateUserModalProps) {
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const { mutate, isPending } = useCreateUser();
 
-  const handleOpenChange = (nextOpen: boolean) => {
-    if (!nextOpen) {
-      // createForm.reset();
-      setErrorMessage(null);
-    }
-    onOpenChange(nextOpen);
+  const handleCancel = () => {
+    if (isPending) return;
+    onOpenChange(false);
+  };
+
+  const handleSubmit = (values: CreateUserFormValues) => {
+    mutate(
+      {
+        username: values.username,
+        cellphone: values.cellphone?.trim() ? values.cellphone.trim() : null,
+        email: values.email,
+        fullName: values.fullName,
+        document: values.document,
+        roleId: values.roleId,
+        createdBy: null,
+      },
+      {
+        onSuccess: () => {
+          toast.success('Usuario creado');
+          onOpenChange(false);
+        },
+        onError: (error) => {
+          toast.error(getApiErrorMessage(error, 'No se pudo crear el usuario. Inténtalo de nuevo.'));
+        },
+      },
+    );
   };
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Crear Usuario</DialogTitle>
-        </DialogHeader>
-
-        {errorMessage ? (
-          <p className="text-sm text-destructive" role="alert">
-            {errorMessage}
-          </p>
-        ) : null}
-      </DialogContent>
-    </Dialog>
+    <FormDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Crear usuario"
+      description="Crea un nuevo usuario para acceder a la aplicación."
+      icon={Plus}
+      size="md"
+      isSubmitting={isPending}
+    >
+      <CreateUserForm onSubmit={handleSubmit} onCancel={handleCancel} isSubmitting={isPending} />
+    </FormDialog>
   );
 }

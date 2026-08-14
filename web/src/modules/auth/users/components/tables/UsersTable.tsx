@@ -165,11 +165,7 @@ export default function UsersTable({ handleSelectUserId }: UsersTableProps) {
           </TableCell>
 
           <TableCell>
-            <ActiveStatusBadge
-              isActive={user.isActive}
-              activeLabel="Activo"
-              inactiveLabel="Inactivo"
-            />
+            <ActiveStatusBadge isActive={user.isActive} activeLabel="Activo" inactiveLabel="Inactivo" />
           </TableCell>
 
           <TableCell>

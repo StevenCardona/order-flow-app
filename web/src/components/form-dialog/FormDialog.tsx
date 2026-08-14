@@ -1,13 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 
 const sizeClassName = {
@@ -52,9 +46,13 @@ export function FormDialog({
     <Dialog open={open} onOpenChange={handleOpenChange} disablePointerDismissal={isSubmitting}>
       <DialogContent
         showCloseButton={!isSubmitting}
-        className={cn('gap-0 p-0', sizeClassName[size], className)}
+        className={cn(
+          'flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden gap-0 p-0',
+          sizeClassName[size],
+          className,
+        )}
       >
-        <DialogHeader className="gap-3 border-b border-border/60 px-4 py-4 pr-12">
+        <DialogHeader className="shrink-0 gap-3 border-b border-border/60 px-4 py-4 pr-12">
           <div className="flex items-start gap-3">
             {Icon ? (
               <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
@@ -68,7 +66,7 @@ export function FormDialog({
           </div>
         </DialogHeader>
 
-        <div className="px-4 py-4">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4">{children}</div>
       </DialogContent>
     </Dialog>
   );

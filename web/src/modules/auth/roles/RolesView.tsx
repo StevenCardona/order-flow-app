@@ -1,11 +1,10 @@
-import { Button } from '@/components/ui/button';
+import { PageHeader } from '@/components/page-header';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { useQueryState } from 'nuqs';
 import RolesTable from './components/tables/RolesTable';
 import CreateRoleModal from './components/modals/CreateRoleModal';
 import UpdateRoleModal from './components/modals/UpdateRoleModal';
-import { Plus } from 'lucide-react';
 
 export default function RolesView() {
   const [allRoles, setAllRoles] = useQueryState('allRoles');
@@ -25,19 +24,11 @@ export default function RolesView() {
 
   return (
     <div>
-      <div className="flex items-center justify-between">
-        <div>
-          <h4 className="text-xl font-semibold m-0 p-0">Roles</h4>
-          <p className="text-sm text-muted-foreground m-0 p-0">
-            Define los roles y permisos de tu aplicativo
-          </p>
-        </div>
-
-        <Button size="sm" onClick={handleCreateRol}>
-          <Plus />
-          Crear Rol
-        </Button>
-      </div>
+      <PageHeader
+        title="Roles"
+        subtitle="Define los roles y permisos de tu aplicativo"
+        action={{ label: 'Crear Rol', onClick: handleCreateRol }}
+      />
 
       <div className="mt-3">
         <div className="flex items-center space-x-2 mb-3">

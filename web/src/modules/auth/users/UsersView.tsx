@@ -1,5 +1,4 @@
-import { Button } from '@/components/ui/button';
-import { Plus } from 'lucide-react';
+import { PageHeader } from '@/components/page-header';
 import { useQueryState } from 'nuqs';
 import UsersTable from './components/tables/UsersTable';
 import CreateUserModal from './components/modals/CreateUserModal';
@@ -21,17 +20,11 @@ export default function UsersView() {
 
   return (
     <div>
-      <div className="flex items-center justify-between">
-        <div>
-          <h4 className="text-xl font-semibold m-0 p-0">Usuarios</h4>
-          <p className="text-sm text-muted-foreground m-0 p-0">Crea los usuarios y asignale los roles</p>
-        </div>
-
-        <Button size="sm" onClick={handleCreateUser}>
-          <Plus />
-          Crear Usuario
-        </Button>
-      </div>
+      <PageHeader
+        title="Usuarios"
+        subtitle="Crea los usuarios y asignale los roles"
+        action={{ label: 'Crear Usuario', onClick: handleCreateUser }}
+      />
 
       <div className="mt-3">
         <UsersTable handleSelectUserId={handleSelectUserId} />
