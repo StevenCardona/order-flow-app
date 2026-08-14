@@ -10,6 +10,7 @@ import RolesPage from './pages/auth/roles/RolesPage';
 import UsersPage from './pages/auth/users/UsersPage';
 import ShippingMethodsPage from './pages/catalog/shipping-methods/ShippingMethodsPage';
 import CategoriesPage from './pages/catalog/categories/CategoriesPage';
+import ProductsPage from './pages/catalog/products/ProductsPage';
 import { PageHeader } from './components/page-header';
 
 function App() {
@@ -37,7 +38,7 @@ function App() {
             {isAdmin && (
               <>
                 <Route path="catalog">
-                  <Route path="products" element={<PageHeader title="Productos" />} />
+                  <Route path="products" element={<ProductsPage />} />
                   <Route path="categories" element={<CategoriesPage />} />
                   <Route path="shipping-methods" element={<ShippingMethodsPage />} />
                 </Route>
