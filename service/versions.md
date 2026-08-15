@@ -4,6 +4,26 @@ Newest first. Each entry records what changed in the docs and an API snapshot co
 
 ---
 
+## 2026-08-15 — Steven Cardona
+
+- Dashboard read-only analytics module: date-range KPIs, sales over time, status distribution, top products, sales by category, sales by city
+- Sales split into totales (all except cancelled) and entregadas (delivered only)
+- Range is inclusive calendar dates in `America/Bogota` via `startDate` / `endDate`
+
+### API snapshot (as of this version)
+
+- **New module:** `/api/v1/dashboard` (`ADMIN` | `SELLER`)
+  - `GET /kpis`
+  - `GET /sales-over-time`
+  - `GET /status-distribution`
+  - `GET /top-products`
+  - `GET /sales-by-category`
+  - `GET /sales-by-city`
+- **Live modules:** health, auth/login, auth/users, auth/roles, categories, products, clients, dashboard, orders, shipping-methods
+- Prior snapshot retained below for 2026-08-06i
+
+---
+
 ## 2026-08-06i — Steven Cardona
 
 - Infrastructure regrouped by context: `auth/`, `http/`, `errors/`, `ports/` (was `iRepositories/`), plus existing `pagination/`, `cache/`, `sockets/`, `config/`, `utils/`, `scripts/`

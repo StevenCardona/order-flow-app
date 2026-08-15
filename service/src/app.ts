@@ -9,6 +9,7 @@ import { rolesRoutes } from './presentation/auth/roles/roles.routes';
 import { usersRoutes } from './presentation/auth/users/users.routes';
 import { categoriesRoutes } from './presentation/categories/categories.routes';
 import { clientsRoutes } from './presentation/clients/clients.routes';
+import { dashboardRoutes } from './presentation/dashboard/dashboard.routes';
 import { ordersRoutes } from './presentation/orders/orders.routes';
 import { productsRoutes } from './presentation/products/products.routes';
 import { shippingMethodsRoutes } from './presentation/shipping-methods/shipping-methods.routes';
@@ -36,6 +37,7 @@ app.use('/api/v1/auth/roles', rolesRoutes);
 app.use('/api/v1/categories', categoriesRoutes);
 app.use('/api/v1/products', productsRoutes);
 app.use('/api/v1/clients', clientsRoutes);
+app.use('/api/v1/dashboard', dashboardRoutes);
 app.use('/api/v1/orders', ordersRoutes);
 app.use('/api/v1/shipping-methods', shippingMethodsRoutes);
 

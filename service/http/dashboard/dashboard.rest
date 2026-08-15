@@ -1,0 +1,28 @@
+@baseUrl = http://localhost:3000/api/v1/dashboard
+@token = paste-jwt-here
+@startDate = 2026-08-15
+@endDate = 2026-08-15
+
+### KPIs (admin or seller)
+GET {{baseUrl}}/kpis?startDate={{startDate}}&endDate={{endDate}}
+Authorization: Bearer {{token}}
+
+### Sales over time (admin or seller)
+GET {{baseUrl}}/sales-over-time?startDate={{startDate}}&endDate={{endDate}}
+Authorization: Bearer {{token}}
+
+### Status distribution (admin or seller)
+GET {{baseUrl}}/status-distribution?startDate={{startDate}}&endDate={{endDate}}
+Authorization: Bearer {{token}}
+
+### Top products (admin or seller)
+GET {{baseUrl}}/top-products?startDate={{startDate}}&endDate={{endDate}}
+Authorization: Bearer {{token}}
+
+### Sales by category (admin or seller)
+GET {{baseUrl}}/sales-by-category?startDate={{startDate}}&endDate={{endDate}}
+Authorization: Bearer {{token}}
+
+### Sales by city (admin or seller)
+GET {{baseUrl}}/sales-by-city?startDate={{startDate}}&endDate={{endDate}}
+Authorization: Bearer {{token}}

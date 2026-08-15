@@ -11,8 +11,9 @@ Clean Architecture light for Express + Prisma. Follow this file when adding or c
 | Pagination | `users/`, `products/`, `clients/`, or `shipping-methods/` |
 | Nested create + paginated list | `orders/` (+ `application/orders/shared/calculations/`) |
 | Nested read + shared sibling DTOs | `clients` (`/:id/orders`) + `presentation/orders/output/` |
+| Read-only date-range analytics | `dashboard/` (KPIs, series, rankings; SQL in `persistence/repositories/dashboard/`) |
 
-Live APIs: health, auth/login, auth/users, auth/roles, categories, products (incl. `/popular`), clients, orders, shipping-methods. Full route inventory: [`README.md`](./README.md). Doc history: [`versions.md`](./versions.md).
+Live APIs: health, auth/login, auth/users, auth/roles, categories, products (incl. `/popular`), clients, dashboard (`/kpis`, `/sales-over-time`, `/status-distribution`, `/top-products`, `/sales-by-category`, `/sales-by-city`), orders, shipping-methods. Full route inventory: [`README.md`](./README.md). Doc history: [`versions.md`](./versions.md).
 
 ---
 
@@ -152,6 +153,7 @@ For each new resource slice / endpoint set:
 | Auth users / roles | ADMIN | ADMIN |
 | Categories, products, shipping-methods | ADMIN \| SELLER | ADMIN |
 | Clients / orders (incl. create/update/cancel) | ADMIN \| SELLER | ADMIN \| SELLER |
+| Dashboard analytics | ADMIN \| SELLER | — |
 | Login | Public | — |
 
 ---

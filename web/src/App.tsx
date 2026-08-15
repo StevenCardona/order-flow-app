@@ -3,7 +3,7 @@ import LoginPage from './pages/public/login/LoginPage';
 import { RouteGuard } from './lib/security/useRouteGuard';
 import { AuthLayout } from './lib/security/AuthLayout';
 import { PublicLayout } from './lib/security/PublicLayout';
-import { AuthPage } from './pages/auth/AuthPage';
+import DashboardPage from './pages/dashboard/DashboardPage';
 import { useAuthStore } from './lib/stores/authStore';
 import { VIEW_MODES } from './lib/types';
 import RolesPage from './pages/auth/roles/RolesPage';
@@ -31,7 +31,7 @@ function App() {
         {/* Rutas privadas */}
         <Route element={<RouteGuard mode="private" />}>
           <Route element={<AuthLayout />}>
-            <Route path="/" element={<AuthPage />} />
+            <Route path="/" element={<DashboardPage />} />
 
             <Route path="/orders" element={<OrdersPage />} />
             <Route path="/clients" element={<ClientsPage />} />
