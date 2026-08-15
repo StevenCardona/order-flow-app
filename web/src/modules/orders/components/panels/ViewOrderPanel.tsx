@@ -1,18 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import {
-  Ban,
-  FileText,
-  LoaderCircle,
-  MapPin,
-  Save,
-  Trash2,
-  Truck,
-  User,
-} from 'lucide-react';
+import { Ban, LoaderCircle, Save, User } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { DetailPanel } from '@/components/custom/panels/DetailPanel';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -22,8 +12,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import {
   Select,
   SelectContent,
@@ -38,6 +26,7 @@ import { cn } from '@/lib/utils';
 import { useProducts } from '@/modules/catalog/products/hooks/useProducts';
 import type { Product } from '@/modules/catalog/products/types/Products';
 import { useShippingMethods } from '@/modules/catalog/shipping-methods/hooks/useShippingMethods';
+import ClientSummaryCard from '@/modules/clients/components/ClientSummaryCard';
 import { useCancelOrder } from '../../hooks/useCancelOrder';
 import { useOrder } from '../../hooks/useOrder';
 import { useUpdateOrder } from '../../hooks/useUpdateOrder';
@@ -45,19 +34,17 @@ import {
   EMPTY_ORDER_CAPABILITIES,
   PAYMENT_METHODS,
   type Order,
+  type OrderDraftItem,
   type OrderStatus,
   type PaymentMethod,
   type UpdateOrderDTO,
 } from '../../types/Orders';
-import { formatCop } from '../../utils/formatCop';
-import {
-  amountsDiffer,
-  previewOrderTotals,
-  savedOrderTotals,
-} from '../../utils/previewOrderTotals';
+import { previewOrderTotals, savedOrderTotals } from '../../utils/previewOrderTotals';
 import OrderStatusBadge, { getOrderStatusConfig } from '../badges/OrderStatusBadge';
 import PaymentMethodBadge, { getPaymentMethodConfig } from '../badges/PaymentMethodBadge';
-import OrderProductCombobox from '../selectors/OrderProductCombobox';
+import OrderItemsEditor from '../sections/OrderItemsEditor';
+import OrderShippingFields from '../sections/OrderShippingFields';
+import OrderTotalsSummary from '../sections/OrderTotalsSummary';
 
 const dateTimeFormatter = new Intl.DateTimeFormat('es-CO', {
   dateStyle: 'medium',
@@ -70,19 +57,6 @@ interface ViewOrderPanelProps {
   id: string;
 }
 
-type DraftItem = {
-  key: string;
-  id?: string;
-  productId: string;
-  name: string;
-  sku: string;
-  quantity: number;
-  unitPrice: string;
-  imageUrl: string | null;
-  variants: Record<string, unknown> | null;
-  observations: string | null;
-};
-
 type Draft = {
   status: OrderStatus;
   shippingMethodId: string;
@@ -90,7 +64,7 @@ type Draft = {
   shippingAddressDetails: string;
   paymentMethod: PaymentMethod;
   notes: string;
-  items: DraftItem[];
+  items: OrderDraftItem[];
 };
 
 function orderToDraft(order: Order): Draft {
@@ -116,41 +90,11 @@ function orderToDraft(order: Order): Draft {
   };
 }
 
-function variantLabels(variants: Record<string, unknown> | null): string[] {
-  if (!variants) return [];
-  return Object.values(variants).filter((value): value is string => typeof value === 'string' && value.length > 0);
-}
-
 function formatWhen(value: Date | string | null | undefined): string {
   if (!value) return '—';
   const date = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(date.getTime())) return '—';
   return dateTimeFormatter.format(date);
-}
-
-function SummaryRow({
-  label,
-  current,
-  previous,
-  emphasize,
-}: {
-  label: string;
-  current: number;
-  previous: number;
-  emphasize?: boolean;
-}) {
-  const changed = amountsDiffer(current, previous);
-  return (
-    <div className={cn('flex items-baseline justify-between gap-3', emphasize && 'border-t pt-1.5 font-semibold')}>
-      <span className={emphasize ? undefined : 'text-muted-foreground'}>{label}</span>
-      <span className="text-right">
-        <span>{formatCop(current)}</span>
-        {changed ? (
-          <span className="text-muted-foreground ml-2 text-xs font-normal line-through">{formatCop(previous)}</span>
-        ) : null}
-      </span>
-    </div>
-  );
 }
 
 function OrderDetailSkeleton() {
@@ -356,199 +300,49 @@ export default function ViewOrderPanel({ open, onOpenChange, id }: ViewOrderPane
           <>
             <section className="space-y-2">
               <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Cliente</h3>
-              <div className="grid grid-cols-1 gap-3 rounded-lg border p-3 text-sm sm:grid-cols-4">
-                <div className="flex flex-col items-center justify-center text-center">
-                  <p className="font-medium">{order.clientName ?? '—'}</p>
-                  <p className="text-muted-foreground text-xs break-all">{order.clientEmail ?? '—'}</p>
-                </div>
-                <div className="flex flex-col items-center justify-center text-center">
-                  <span className="text-muted-foreground text-xs">Documento</span>
-                  <span>{order.clientDocument ?? '—'}</span>
-                </div>
-                <div className="flex flex-col items-center justify-center text-center">
-                  <span className="text-muted-foreground text-xs">Número</span>
-                  <span>{order.clientCellphone ?? '—'}</span>
-                </div>
-                <div className="flex flex-col items-center justify-center text-center">
-                  <span className="text-muted-foreground text-xs">Ciudad</span>
-                  <span>{order.clientCity ?? '—'}</span>
-                </div>
-              </div>
+              <ClientSummaryCard
+                fullName={order.clientName}
+                document={order.clientDocument}
+                cellphone={order.clientCellphone}
+                city={order.clientCity}
+                email={order.clientEmail}
+              />
             </section>
 
-            <section className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                  Agregar producto
-                </h3>
-                {capabilities.canEditItems ? (
-                  <OrderProductCombobox
-                    products={products}
-                    isLoading={productsLoading}
-                    isError={productsError}
-                    onPick={addProduct}
-                  />
-                ) : null}
-              </div>
-              <ul className="max-h-[22rem] space-y-1.5 overflow-y-auto pr-1">
-                {draft.items.map((item) => {
-                  const maxQty = remainingStock(item.productId, item.key);
-                  return (
-                    <li key={item.key} className="flex items-center gap-2 rounded-md border px-2 py-1.5">
-                      {item.imageUrl ? (
-                        <img src={item.imageUrl} alt="" className="size-9 shrink-0 rounded-md object-cover" />
-                      ) : (
-                        <div className="bg-muted size-9 shrink-0 rounded-md" />
-                      )}
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium">{item.name}</p>
-                        <p className="text-muted-foreground truncate text-xs">{item.sku}</p>
-                        <div className="flex flex-wrap gap-1">
-                          {variantLabels(item.variants).map((label) => (
-                            <Badge key={label} variant="secondary" className="h-5 px-1.5 text-[10px]">
-                              {label}
-                            </Badge>
-                          ))}
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2 text-sm">
-                        {capabilities.canEditItems ? (
-                          <Input
-                            type="number"
-                            min={1}
-                            max={Math.max(1, item.quantity + maxQty)}
-                            className="h-7 w-14"
-                            value={item.quantity}
-                            onChange={(event) => {
-                              const cap = item.quantity + maxQty;
-                              const quantity = Math.min(cap, Math.max(1, Number(event.target.value) || 1));
-                              if ((Number(event.target.value) || 1) > cap) {
-                                toast.error('No hay stock suficiente para esa cantidad.');
-                              }
-                              setDraft({
-                                ...draft,
-                                items: draft.items.map((line) =>
-                                  line.key === item.key ? { ...line, quantity } : line,
-                                ),
-                              });
-                            }}
-                          />
-                        ) : (
-                          <span>{item.quantity}</span>
-                        )}
-                        <span className="text-muted-foreground whitespace-nowrap">x {formatCop(item.unitPrice)}</span>
-                        <p className="w-20 text-right text-sm font-medium">
-                          {formatCop(Number(item.unitPrice) * item.quantity)}
-                        </p>
-                        {capabilities.canEditItems ? (
-                          <Button
-                            type="button"
-                            size="icon-xs"
-                            variant="ghost"
-                            aria-label="Quitar producto"
-                            disabled={draft.items.length <= 1}
-                            onClick={() =>
-                              setDraft({ ...draft, items: draft.items.filter((line) => line.key !== item.key) })
-                            }
-                          >
-                            <Trash2 />
-                          </Button>
-                        ) : null}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
+            <OrderItemsEditor
+              items={draft.items}
+              products={products}
+              productsLoading={productsLoading}
+              productsError={productsError}
+              canEdit={capabilities.canEditItems}
+              allowEmpty={false}
+              remainingStock={remainingStock}
+              onAdd={addProduct}
+              onQuantityChange={(key, quantity) =>
+                setDraft({
+                  ...draft,
+                  items: draft.items.map((line) => (line.key === key ? { ...line, quantity } : line)),
+                })
+              }
+              onRemove={(key) => setDraft({ ...draft, items: draft.items.filter((line) => line.key !== key) })}
+            />
 
-            <section className="space-y-2">
-              <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Envío</h3>
-              <div className="space-y-3 rounded-lg border p-3">
-                <div className="space-y-1.5">
-                  <Label htmlFor="shipping-address" className="inline-flex items-center gap-1.5">
-                    <MapPin className="size-3.5" />
-                    Dirección
-                  </Label>
-                  {capabilities.canEditShipping ? (
-                    <Input
-                      id="shipping-address"
-                      className="h-9"
-                      value={draft.shippingAddress}
-                      onChange={(event) => setDraft({ ...draft, shippingAddress: event.target.value })}
-                    />
-                  ) : (
-                    <p className="text-sm">{order.shippingAddress}</p>
-                  )}
-                </div>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-5">
-                  <div className="space-y-1.5 sm:col-span-3">
-                    <Label htmlFor="shipping-details" className="inline-flex items-center gap-1.5">
-                      <FileText className="size-3.5" />
-                      Detalles
-                    </Label>
-                    {capabilities.canEditShipping ? (
-                      <Input
-                        id="shipping-details"
-                        className="h-9"
-                        value={draft.shippingAddressDetails}
-                        onChange={(event) => setDraft({ ...draft, shippingAddressDetails: event.target.value })}
-                      />
-                    ) : (
-                      <p className="text-sm text-muted-foreground">{order.shippingAddressDetails || '—'}</p>
-                    )}
-                  </div>
-                  <div className="space-y-1.5 sm:col-span-2">
-                    <Label className="inline-flex items-center gap-1.5">
-                      <Truck className="size-3.5" />
-                      Método de envío
-                    </Label>
-                    {capabilities.canEditShipping ? (
-                      <Select
-                        value={draft.shippingMethodId || 'none'}
-                        onValueChange={(value) =>
-                          setDraft({ ...draft, shippingMethodId: !value || value === 'none' ? '' : value })
-                        }
-                      >
-                        <SelectTrigger className="h-9 w-full" aria-label="Método de envío">
-                          <SelectValue>
-                            {selectedShipping
-                              ? `${selectedShipping.name} · ${formatCop(selectedShipping.price)}`
-                              : 'Sin método'}
-                          </SelectValue>
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="none">Sin método</SelectItem>
-                          {shippingMethods.map((method) => (
-                            <SelectItem key={method.id} value={method.id}>
-                              {method.name} · {formatCop(method.price)}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    ) : (
-                      <p className="text-sm">
-                        {order.shippingMethodName
-                          ? `${order.shippingMethodName} · ${formatCop(order.shippingMethodPrice)}`
-                          : 'Sin método'}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </section>
+            <OrderShippingFields
+              address={draft.shippingAddress}
+              details={draft.shippingAddressDetails}
+              shippingMethodId={draft.shippingMethodId}
+              shippingMethods={shippingMethods}
+              canEdit={capabilities.canEditShipping}
+              readOnlyAddress={order.shippingAddress}
+              readOnlyDetails={order.shippingAddressDetails}
+              readOnlyMethodName={order.shippingMethodName}
+              readOnlyMethodPrice={order.shippingMethodPrice}
+              onAddressChange={(value) => setDraft({ ...draft, shippingAddress: value })}
+              onDetailsChange={(value) => setDraft({ ...draft, shippingAddressDetails: value })}
+              onMethodChange={(value) => setDraft({ ...draft, shippingMethodId: value })}
+            />
 
-            <section className="space-y-2">
-              <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Resumen</h3>
-              <div className="bg-muted/50 space-y-1.5 rounded-lg p-3 text-sm">
-                <SummaryRow label="Subtotal" current={preview.subtotal} previous={saved.subtotal} />
-                <SummaryRow label="Descuento" current={preview.discount} previous={saved.discount} />
-                <SummaryRow label="Impuesto" current={preview.tax} previous={saved.tax} />
-                <SummaryRow label="Envío" current={preview.shipping} previous={saved.shipping} />
-                <SummaryRow label="Total" current={preview.total} previous={saved.total} emphasize />
-                <SummaryRow label="Por cobrar" current={preview.moneyToCollect} previous={saved.moneyToCollect} />
-                <SummaryRow label="Cobrado" current={preview.moneyCollected} previous={saved.moneyCollected} />
-              </div>
-            </section>
+            <OrderTotalsSummary preview={preview} previous={saved} />
 
             <section className="space-y-2">
               <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Notas</h3>

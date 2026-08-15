@@ -91,6 +91,37 @@ export interface Order extends Omit<OrderListItem, 'itemsCount'> {
   capabilities: OrderCapabilities;
 }
 
+export interface OrderDraftItem {
+  key: string;
+  id?: string;
+  productId: string;
+  name: string;
+  sku: string;
+  quantity: number;
+  unitPrice: string;
+  imageUrl: string | null;
+  variants: Record<string, unknown> | null;
+  observations: string | null;
+}
+
+export interface CreateOrderItemInput {
+  productId: string;
+  quantity: number;
+  observations?: string | null;
+  variants?: Record<string, unknown> | null;
+}
+
+export interface CreateOrderDTO {
+  idempotencyKey: string;
+  clientId: string;
+  shippingMethodId?: string | null;
+  shippingAddress: string;
+  shippingAddressDetails?: string | null;
+  paymentMethod: PaymentMethod;
+  notes?: string | null;
+  items: CreateOrderItemInput[];
+}
+
 export interface UpdateOrderItemInput {
   id?: string;
   productId: string;

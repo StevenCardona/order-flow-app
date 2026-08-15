@@ -1,5 +1,9 @@
 import type { Order, OrderStatus } from '../types/Orders';
 
+/** Matches service env defaults ORDER_TAX_PERCENT / ORDER_DISCOUNT_PERCENT. */
+export const ORDER_TAX_PERCENT = 19;
+export const ORDER_DISCOUNT_PERCENT = 0;
+
 export type OrderTotalsPreview = {
   subtotal: number;
   discount: number;
@@ -24,6 +28,33 @@ function collectionForStatus(status: OrderStatus, total: number): { moneyToColle
   return { moneyToCollect: total, moneyCollected: 0 };
 }
 
+export function previewDraftOrderTotals(
+  lines: Array<{ quantity: number; unitPrice: string }>,
+  shippingPrice: number,
+  status: OrderStatus = 'pending',
+  rates: { taxPercent?: number; discountPercent?: number } = {},
+): OrderTotalsPreview {
+  const taxPercent = rates.taxPercent ?? ORDER_TAX_PERCENT;
+  const discountPercent = rates.discountPercent ?? ORDER_DISCOUNT_PERCENT;
+
+  const subtotal = roundMoney(
+    lines.reduce((sum, line) => sum + line.quantity * Number(line.unitPrice), 0),
+  );
+  const discount = roundMoney(subtotal * (discountPercent / 100));
+  const tax = roundMoney(roundMoney(subtotal - discount) * (taxPercent / 100));
+  const total = roundMoney(subtotal - discount + tax + shippingPrice);
+  const collection = collectionForStatus(status, total);
+
+  return {
+    subtotal,
+    discount,
+    tax,
+    shipping: roundMoney(shippingPrice),
+    total,
+    ...collection,
+  };
+}
+
 export function previewOrderTotals(
   order: Order,
   lines: Array<{ quantity: number; unitPrice: string }>,
@@ -37,22 +68,10 @@ export function previewOrderTotals(
   const taxableSaved = savedSubtotal - savedDiscount;
   const taxRate = taxableSaved > 0 ? savedTax / taxableSaved : 0;
 
-  const subtotal = roundMoney(
-    lines.reduce((sum, line) => sum + line.quantity * Number(line.unitPrice), 0),
-  );
-  const discount = roundMoney(subtotal * discountRate);
-  const tax = roundMoney(roundMoney(subtotal - discount) * taxRate);
-  const total = roundMoney(subtotal - discount + tax + shippingPrice);
-  const collection = collectionForStatus(status, total);
-
-  return {
-    subtotal,
-    discount,
-    tax,
-    shipping: roundMoney(shippingPrice),
-    total,
-    ...collection,
-  };
+  return previewDraftOrderTotals(lines, shippingPrice, status, {
+    taxPercent: taxRate * 100,
+    discountPercent: discountRate * 100,
+  });
 }
 
 export function savedOrderTotals(order: Order): OrderTotalsPreview {
