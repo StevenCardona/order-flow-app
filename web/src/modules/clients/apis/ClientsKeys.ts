@@ -7,4 +7,5 @@ export const ClientsKeys = {
   paginatedRoot: ['clients', 'paginated'] as const,
   all: ['clients', 'list'] as const,
   detail: (id: string) => ['clients', id] as const,
+  orders: (id: string) => ['clients', id, 'orders'] as const,
 };

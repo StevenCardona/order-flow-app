@@ -17,6 +17,7 @@ export function useUpdateClient() {
       queryClient.invalidateQueries({ queryKey: ClientsKeys.all });
       queryClient.invalidateQueries({ queryKey: ClientsKeys.paginatedRoot });
       queryClient.invalidateQueries({ queryKey: ClientsKeys.detail(clientId) });
+      queryClient.invalidateQueries({ queryKey: ClientsKeys.orders(clientId) });
     },
   });
 }

@@ -12,7 +12,7 @@ import ShippingMethodsPage from './pages/catalog/shipping-methods/ShippingMethod
 import CategoriesPage from './pages/catalog/categories/CategoriesPage';
 import ProductsPage from './pages/catalog/products/ProductsPage';
 import OrdersPage from './pages/orders/OrdersPage';
-import { PageHeader } from './components/page-header';
+import ClientsPage from './pages/clients/ClientsPage';
 
 function App() {
   const roleName = useAuthStore((state) => state.user?.roleName);
@@ -34,7 +34,7 @@ function App() {
             <Route path="/" element={<AuthPage />} />
 
             <Route path="/orders" element={<OrdersPage />} />
-            <Route path="/clients" element={<PageHeader title="Clientes" />} />
+            <Route path="/clients" element={<ClientsPage />} />
 
             {isAdmin && (
               <>

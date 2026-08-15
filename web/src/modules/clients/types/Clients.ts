@@ -1,3 +1,5 @@
+import type { Order } from '@/modules/orders/types/Orders';
+
 export const CLIENT_GENDERS = ['male', 'female', 'other', 'prefer_not_to_say'] as const;
 export type ClientGender = (typeof CLIENT_GENDERS)[number];
 
@@ -36,6 +38,10 @@ export interface CreateClientDTO {
   city?: string | null;
   howMeetUs?: string | null;
   canRemarketing?: boolean;
+}
+
+export interface ClientWithOrders extends Client {
+  orders: Order[];
 }
 
 export interface UpdateClientDTO {

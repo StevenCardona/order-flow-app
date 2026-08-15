@@ -100,7 +100,7 @@ export default function ClientCombobox({ value, onChange, disabled }: ClientComb
         onCreated={(client) => onChange(client)}
       />
       <UpdateClientModal
-        client={value}
+        id={value?.id ?? null}
         open={editOpen}
         onOpenChange={setEditOpen}
         onUpdated={(client) => onChange(client)}
