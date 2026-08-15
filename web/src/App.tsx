@@ -11,6 +11,7 @@ import UsersPage from './pages/auth/users/UsersPage';
 import ShippingMethodsPage from './pages/catalog/shipping-methods/ShippingMethodsPage';
 import CategoriesPage from './pages/catalog/categories/CategoriesPage';
 import ProductsPage from './pages/catalog/products/ProductsPage';
+import OrdersPage from './pages/orders/OrdersPage';
 import { PageHeader } from './components/page-header';
 
 function App() {
@@ -32,7 +33,7 @@ function App() {
           <Route element={<AuthLayout />}>
             <Route path="/" element={<AuthPage />} />
 
-            <Route path="/orders" element={<PageHeader title="Pedidos" />} />
+            <Route path="/orders" element={<OrdersPage />} />
             <Route path="/clients" element={<PageHeader title="Clientes" />} />
 
             {isAdmin && (
