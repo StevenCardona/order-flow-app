@@ -6,6 +6,18 @@ export const CANCELLABLE_STATUSES = new Set<OrderStatus>([
   OrderStatus.PROCESSING,
 ]);
 
+/** Field-level edit flags derived from the current order status. */
+export interface OrderCapabilities {
+  canUpdate: boolean;
+  canCancel: boolean;
+  canEditItems: boolean;
+  canEditShipping: boolean;
+  canEditClient: boolean;
+  canEditPayment: boolean;
+  canEditNotes: boolean;
+  allowedNextStatuses: readonly OrderStatus[];
+}
+
 /**
  * Forward-only status transitions allowed on update (not including cancel).
  * Cancelled is never a target here — use the cancel endpoint.
@@ -20,6 +32,61 @@ export const ALLOWED_TRANSITIONS: Record<OrderStatus, readonly OrderStatus[]> = 
 
 export function isOrderCancellable(status: OrderStatus): boolean {
   return CANCELLABLE_STATUSES.has(status);
+}
+
+/** Capabilities for GET detail and update guards. */
+export function getOrderCapabilities(status: OrderStatus): OrderCapabilities {
+  const allowedNextStatuses = ALLOWED_TRANSITIONS[status];
+  const canCancel = isOrderCancellable(status);
+  const canEditItems = status === OrderStatus.PENDING;
+  const canEditShipping =
+    status === OrderStatus.PENDING || status === OrderStatus.PROCESSING;
+  const canEditClient = status === OrderStatus.PENDING;
+  const canEditPayment =
+    status === OrderStatus.PENDING || status === OrderStatus.PROCESSING;
+  const canEditNotes =
+    status === OrderStatus.PENDING || status === OrderStatus.PROCESSING;
+  const canUpdate =
+    canEditItems ||
+    canEditShipping ||
+    canEditClient ||
+    canEditPayment ||
+    canEditNotes ||
+    allowedNextStatuses.length > 0;
+
+  return {
+    canUpdate,
+    canCancel,
+    canEditItems,
+    canEditShipping,
+    canEditClient,
+    canEditPayment,
+    canEditNotes,
+    allowedNextStatuses,
+  };
+}
+
+export function orderNotUpdatableMessage(status: OrderStatus): string {
+  if (status === OrderStatus.CANCELLED) {
+    return 'No se puede modificar un pedido cancelado.';
+  }
+  if (status === OrderStatus.DELIVERED) {
+    return 'No se puede modificar un pedido entregado.';
+  }
+  return `No se puede modificar un pedido en estado "${status}".`;
+}
+
+export function orderFieldNotEditableMessage(
+  field: 'items' | 'shipping' | 'client' | 'payment' | 'notes',
+): string {
+  const labels = {
+    items: 'los productos',
+    shipping: 'el envío',
+    client: 'el cliente',
+    payment: 'el método de pago',
+    notes: 'las notas',
+  } as const;
+  return `No se pueden modificar ${labels[field]} del pedido en este estado.`;
 }
 
 export function canTransitionOrderStatus(from: OrderStatus, to: OrderStatus): boolean {

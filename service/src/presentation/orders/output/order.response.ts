@@ -1,4 +1,5 @@
 import type { OrderStatus, PaymentMethod } from '@/domain/orders/order.constants';
+import type { OrderCapabilities } from '@/domain/orders/order.transitions';
 import type { OrderItemResponseDTO } from './order-item/order-item.response';
 
 /** Shared order header fields returned by list and detail endpoints. */
@@ -36,5 +37,12 @@ export interface OrderListResponseDTO extends OrderBaseResponseDTO {
 
 /** Full order API response DTO, including nested line items. */
 export interface OrderResponseDTO extends OrderBaseResponseDTO {
+  clientEmail: string | null;
+  clientCellphone: string | null;
+  clientDocument: string | null;
+  clientCity: string | null;
+  clientGender: string | null;
+  shippingMethodPrice: string | null;
   items: OrderItemResponseDTO[];
+  capabilities: OrderCapabilities;
 }

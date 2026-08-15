@@ -19,7 +19,7 @@ export const orderWithItemsInclude = {
   createdByUser: auditUserSelect,
   updatedByUser: auditUserSelect,
   client: {
-    select: { id: true, fullName: true },
+    select: { id: true, fullName: true, email: true, cellphone: true, document: true, city: true, gender: true },
   },
   shippingMethod: {
     select: { id: true, name: true, price: true },

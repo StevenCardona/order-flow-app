@@ -10,6 +10,11 @@ import type {
 export interface OrderClientRef {
   id: string;
   fullName: string;
+  email?: string | null;
+  cellphone?: string | null;
+  document?: string | null;
+  city?: string | null;
+  gender?: string | null;
 }
 
 export interface OrderShippingMethodRef {
@@ -65,7 +70,17 @@ export function OrderToDomain(order: OrderWithItemsInclude | OrderListInclude): 
     createdAt: order.createdAt,
     updatedBy: order.updatedBy,
     updatedAt: order.updatedAt,
-    client: order.client ?? null,
+    client: order.client
+      ? {
+          id: order.client.id,
+          fullName: order.client.fullName,
+          email: 'email' in order.client ? order.client.email : null,
+          cellphone: 'cellphone' in order.client ? order.client.cellphone : null,
+          document: 'document' in order.client ? order.client.document : null,
+          city: 'city' in order.client ? order.client.city : null,
+          gender: 'gender' in order.client ? order.client.gender : null,
+        }
+      : null,
     shippingMethod: order.shippingMethod
       ? {
           id: order.shippingMethod.id,

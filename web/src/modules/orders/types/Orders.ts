@@ -4,6 +4,28 @@ export type OrderStatus = (typeof ORDER_STATUSES)[number];
 export const PAYMENT_METHODS = ['cash', 'bank_transfer', 'card', 'other'] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
+export interface OrderCapabilities {
+  canUpdate: boolean;
+  canCancel: boolean;
+  canEditItems: boolean;
+  canEditShipping: boolean;
+  canEditClient: boolean;
+  canEditPayment: boolean;
+  canEditNotes: boolean;
+  allowedNextStatuses: OrderStatus[];
+}
+
+export const EMPTY_ORDER_CAPABILITIES: OrderCapabilities = {
+  canUpdate: false,
+  canCancel: false,
+  canEditItems: false,
+  canEditShipping: false,
+  canEditClient: false,
+  canEditPayment: false,
+  canEditNotes: false,
+  allowedNextStatuses: [],
+};
+
 export interface OrderItemProduct {
   id: string;
   name: string;
@@ -59,5 +81,35 @@ export interface OrderListItem {
 }
 
 export interface Order extends Omit<OrderListItem, 'itemsCount'> {
+  clientEmail: string | null;
+  clientCellphone: string | null;
+  clientDocument: string | null;
+  clientCity: string | null;
+  clientGender: string | null;
+  shippingMethodPrice: string | null;
   items: OrderItem[];
+  capabilities: OrderCapabilities;
+}
+
+export interface UpdateOrderItemInput {
+  id?: string;
+  productId: string;
+  quantity: number;
+  observations?: string | null;
+  variants?: Record<string, unknown> | null;
+}
+
+export interface UpdateOrderDTO {
+  clientId?: string;
+  shippingMethodId?: string | null;
+  shippingAddress?: string;
+  shippingAddressDetails?: string | null;
+  paymentMethod?: PaymentMethod;
+  status?: OrderStatus;
+  notes?: string | null;
+  items?: UpdateOrderItemInput[];
+}
+
+export interface CancelOrderDTO {
+  reason: string;
 }

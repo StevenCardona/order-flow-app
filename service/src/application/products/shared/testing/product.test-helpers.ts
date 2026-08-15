@@ -10,7 +10,7 @@ export function makeProductWithInclude(overrides: ProductFixture): Product {
     name: overrides.name,
     description: overrides.description ?? null,
     sku: overrides.sku,
-    stock: overrides.stock ?? 0,
+    stock: overrides.stock ?? 999,
     price: overrides.price ?? '10.00',
     comparedPrice: overrides.comparedPrice ?? null,
     weight: overrides.weight ?? null,

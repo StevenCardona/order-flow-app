@@ -1,5 +1,6 @@
 import { mapCollectionMoney } from '@/application/orders/shared/calculations';
 import type { Order } from '@/domain/orders/order.entity';
+import { getOrderCapabilities } from '@/domain/orders/order.transitions';
 import { toOrderItemResponse } from './order-item/order-item.mapper';
 import type { OrderListResponseDTO, OrderResponseDTO } from './order.response';
 
@@ -41,7 +42,14 @@ function toOrderBaseFields(order: Order) {
 export function toOrderResponse(order: Order): OrderResponseDTO {
   return {
     ...toOrderBaseFields(order),
+    clientEmail: order.client?.email ?? null,
+    clientCellphone: order.client?.cellphone ?? null,
+    clientDocument: order.client?.document ?? null,
+    clientCity: order.client?.city ?? null,
+    clientGender: order.client?.gender ?? null,
+    shippingMethodPrice: order.shippingMethod?.price ?? null,
     items: (order.items ?? []).map(toOrderItemResponse),
+    capabilities: getOrderCapabilities(order.status),
   };
 }
 

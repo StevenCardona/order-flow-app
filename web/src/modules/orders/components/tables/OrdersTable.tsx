@@ -1,6 +1,7 @@
 import { PaginatedTable, SortableTableHead, type TableFilterItem } from '@/components/table-paginated';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import {
   Select,
   SelectContent,
@@ -11,7 +12,7 @@ import {
 import { TableCell, TableHead, TableRow } from '@/components/ui/table';
 import { usePaginationQueryState } from '@/lib/pagination';
 import { cn } from '@/lib/utils';
-import { Eye } from 'lucide-react';
+import { Eye, StickyNote } from 'lucide-react';
 import { parseAsStringLiteral, useQueryState } from 'nuqs';
 import { useCallback, useMemo } from 'react';
 import { usePaginatedOrders } from '../../hooks/usePaginatedOrders';
@@ -206,7 +207,29 @@ export default function OrdersTable({ handleSelectOrderId }: OrdersTableProps) {
           className={cn(order.status === 'cancelled' && 'text-muted-foreground line-through')}
         >
           <TableCell>
-            <span className="font-semibold">#{order.orderNumber}</span>
+            <div className="flex items-center gap-1.5">
+              <span className="font-semibold">#{order.orderNumber}</span>
+              {order.notes?.trim() ? (
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-xs"
+                        className="text-muted-foreground"
+                        aria-label="Ver nota del pedido"
+                      />
+                    }
+                  >
+                    <StickyNote className="size-3.5" />
+                  </TooltipTrigger>
+                  <TooltipContent className="max-w-xs whitespace-pre-wrap text-left">
+                    {order.notes}
+                  </TooltipContent>
+                </Tooltip>
+              ) : null}
+            </div>
           </TableCell>
 
           <TableCell>

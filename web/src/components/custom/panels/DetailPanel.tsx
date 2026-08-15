@@ -3,12 +3,18 @@ import * as React from 'react';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 
+const SIZE_CLASS = {
+  md: 'sm:max-w-md',
+  xl: 'data-[side=right]:w-full data-[side=right]:sm:w-[50vw] data-[side=right]:sm:max-w-[50vw]',
+} as const;
+
 type DetailPanelProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   children: React.ReactNode;
   className?: string;
   showCloseButton?: boolean;
+  size?: keyof typeof SIZE_CLASS;
 };
 
 function DetailPanelRoot({
@@ -17,13 +23,14 @@ function DetailPanelRoot({
   children,
   className,
   showCloseButton = true,
+  size = 'md',
 }: DetailPanelProps) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
         showCloseButton={showCloseButton}
-        className={cn('flex w-full flex-col gap-0 p-0 sm:max-w-md', className)}
+        className={cn('flex w-full flex-col gap-0 p-0', SIZE_CLASS[size], className)}
       >
         {children}
       </SheetContent>

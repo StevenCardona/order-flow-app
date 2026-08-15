@@ -32,6 +32,10 @@ export function getPaymentMethodLabel(paymentMethod: PaymentMethod): string {
   return PAYMENT_CONFIG[paymentMethod].label;
 }
 
+export function getPaymentMethodConfig(paymentMethod: PaymentMethod) {
+  return PAYMENT_CONFIG[paymentMethod];
+}
+
 export default function PaymentMethodBadge({ paymentMethod, className }: PaymentMethodBadgeProps) {
   const { label, icon: Icon } = PAYMENT_CONFIG[paymentMethod];
 

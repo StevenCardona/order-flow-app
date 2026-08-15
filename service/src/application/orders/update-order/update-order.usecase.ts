@@ -1,13 +1,16 @@
 import { AppError, NotFoundError } from '@/infrastructure/errors';
 import { IClientRepository, IOrderRepository, IProductRepository, IShippingMethodRepository } from '@/infrastructure/ports';
 import type { Order } from '@/domain/orders/order.entity';
-import { OrderStatus } from '@/domain/orders/order.constants';
 import {
   canTransitionOrderStatus,
+  getOrderCapabilities,
   invalidOrderStatusTransitionMessage,
+  orderFieldNotEditableMessage,
+  orderNotUpdatableMessage,
 } from '@/domain/orders/order.transitions';
 import { calculateLineTotal, calculateOrderTotals } from '../shared/calculations';
 import { notifyOrderStatusChanged } from '../shared/order.events';
+import { assertItemsWithinStock } from '../shared/stock';
 import type {
   UpdateOrderItemCreatePayload,
   UpdateOrderItemUpdatePayload,
@@ -31,11 +34,13 @@ export class UpdateOrderUseCase {
   async execute(id: string, data: UpdateOrderDTO): Promise<Order> {
     const existing = await this.orderRepository.getById(id);
     if (!existing) {
-      throw new NotFoundError('No se encontrÃ³ el pedido.');
+      throw new NotFoundError('No se encontró el pedido.');
     }
 
-    if (existing.status === OrderStatus.CANCELLED) {
-      throw new AppError('No se puede modificar un pedido cancelado.');
+    const capabilities = getOrderCapabilities(existing.status);
+
+    if (!capabilities.canUpdate) {
+      throw new AppError(orderNotUpdatableMessage(existing.status));
     }
 
     if (data.status !== undefined && data.status !== existing.status) {
@@ -46,10 +51,31 @@ export class UpdateOrderUseCase {
       }
     }
 
+    if (data.items !== undefined && !capabilities.canEditItems) {
+      throw new AppError(orderFieldNotEditableMessage('items'));
+    }
+    if (data.clientId !== undefined && !capabilities.canEditClient) {
+      throw new AppError(orderFieldNotEditableMessage('client'));
+    }
+    if (
+      (data.shippingMethodId !== undefined ||
+        data.shippingAddress !== undefined ||
+        data.shippingAddressDetails !== undefined) &&
+      !capabilities.canEditShipping
+    ) {
+      throw new AppError(orderFieldNotEditableMessage('shipping'));
+    }
+    if (data.paymentMethod !== undefined && !capabilities.canEditPayment) {
+      throw new AppError(orderFieldNotEditableMessage('payment'));
+    }
+    if (data.notes !== undefined && !capabilities.canEditNotes) {
+      throw new AppError(orderFieldNotEditableMessage('notes'));
+    }
+
     if (data.clientId !== undefined) {
       const client = await this.clientRepository.getById(data.clientId);
       if (!client) {
-        throw new NotFoundError('No se encontrÃ³ el cliente.');
+        throw new NotFoundError('No se encontró el cliente.');
       }
     }
 
@@ -60,7 +86,7 @@ export class UpdateOrderUseCase {
     if (shippingMethodId) {
       const shipping = await this.shippingMethodRepository.getById(shippingMethodId);
       if (!shipping) {
-        throw new NotFoundError('No se encontrÃ³ el mÃ©todo de envÃ­o.');
+        throw new NotFoundError('No se encontró el método de envío.');
       }
       shippingPrice = Number(shipping.price);
     }
@@ -73,7 +99,7 @@ export class UpdateOrderUseCase {
     if (data.shippingMethodId !== undefined) persist.shippingMethodId = data.shippingMethodId;
     if (data.shippingAddress !== undefined) {
       if (!data.shippingAddress.trim()) {
-        throw new AppError('La direcciÃ³n de envÃ­o es obligatoria.');
+        throw new AppError('La dirección de envío es obligatoria.');
       }
       persist.shippingAddress = data.shippingAddress.trim();
     }
@@ -95,12 +121,13 @@ export class UpdateOrderUseCase {
 
       for (const itemId of payloadIds) {
         if (!existingIds.has(itemId)) {
-          throw new AppError(`El Ã­tem ${itemId} no pertenece a este pedido.`);
+          throw new AppError(`El ítem ${itemId} no pertenece a este pedido.`);
         }
       }
 
       const create: UpdateOrderItemCreatePayload[] = [];
       const update: UpdateOrderItemUpdatePayload[] = [];
+      const catalog = new Map<string, { name: string; stock: number }>();
 
       for (const line of data.items) {
         if (!Number.isInteger(line.quantity) || line.quantity < 1) {
@@ -109,11 +136,13 @@ export class UpdateOrderUseCase {
 
         const product = await this.productRepository.getById(line.productId);
         if (!product) {
-          throw new NotFoundError(`No se encontrÃ³ el producto ${line.productId}.`);
+          throw new NotFoundError(`No se encontró el producto ${line.productId}.`);
         }
         if (!product.isActive) {
-          throw new AppError(`El producto ${product.name} no estÃ¡ activo.`);
+          throw new AppError(`El producto ${product.name} no está activo.`);
         }
+
+        catalog.set(product.id, { name: product.name, stock: product.stock });
 
         const unitPrice = Number(product.price);
         const totalPrice = calculateLineTotal(unitPrice, line.quantity);
@@ -142,6 +171,8 @@ export class UpdateOrderUseCase {
         }
       }
 
+      assertItemsWithinStock(data.items, catalog);
+
       const deleteIds = existingItems.filter((item) => !payloadIds.has(item.id)).map((item) => item.id);
 
       const pricedLines = [...update, ...create].map((item) => ({
@@ -152,7 +183,6 @@ export class UpdateOrderUseCase {
       persist.items = { create, update, deleteIds };
       persist.totals = calculateOrderTotals(pricedLines, shippingPrice);
     } else if (data.shippingMethodId !== undefined) {
-      // Shipping changed without item payload â€” recalc totals from existing line snapshots.
       const pricedLines = (existing.items ?? []).map((item) => ({
         quantity: item.quantity,
         unitPrice: Number(item.unitPrice),

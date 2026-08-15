@@ -44,6 +44,10 @@ export function getOrderStatusLabel(status: OrderStatus): string {
   return STATUS_CONFIG[status].label;
 }
 
+export function getOrderStatusConfig(status: OrderStatus) {
+  return STATUS_CONFIG[status];
+}
+
 export default function OrderStatusBadge({ status, className }: OrderStatusBadgeProps) {
   const { label, icon: Icon, className: tone } = STATUS_CONFIG[status];
 
