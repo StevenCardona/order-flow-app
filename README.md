@@ -1,4 +1,6 @@
 # Order Flow App
+<img width="1901" height="962" alt="Screenshot 2026-08-15 115335" src="https://github.com/user-attachments/assets/19fb0e85-c3bd-4ed2-8848-0ffd0e4f3f0d" />
+<img width="1915" height="912" alt="Screenshot 2026-08-15 115904" src="https://github.com/user-attachments/assets/4f78f71b-97a2-4636-a893-83097cbee4c6" />
 
 Monorepo de una aplicación de **flujo de pedidos**: catálogo, clientes, órdenes, métodos de envío, autenticación y dashboard analítico.
 
