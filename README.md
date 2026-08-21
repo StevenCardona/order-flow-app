@@ -2,6 +2,38 @@
 <img width="1901" height="962" alt="Screenshot 2026-08-15 115335" src="https://github.com/user-attachments/assets/19fb0e85-c3bd-4ed2-8848-0ffd0e4f3f0d" />
 <img width="1915" height="912" alt="Screenshot 2026-08-15 115904" src="https://github.com/user-attachments/assets/4f78f71b-97a2-4636-a893-83097cbee4c6" />
 
+## Stack Tecnológico
+
+### Backend
+- **Node.js** + **TypeScript** — runtime y tipado
+- **Express** — framework HTTP
+- **PostgreSQL** + **Prisma** — base de datos y ORM
+- **Redis** (`ioredis`) — caché de catálogo (cache-aside) e idempotencia
+- **Socket.IO** — eventos en tiempo real (sin colas de trabajos)
+- **JSON Web Tokens** (`jsonwebtoken`) + **bcrypt** — autenticación y hash de contraseñas
+- **Zod** — validación de datos
+- **Helmet**, **CORS**, **express-rate-limit** — seguridad
+- **Pino** — logging estructurado
+- **Jest** + **Supertest** — testing
+- **Docker** + **Docker Compose** — contenedores
+- **GitHub Actions** — CI
+
+### Frontend
+- **React 19** + **TypeScript**, **Vite** — librería UI y bundler
+- **Tailwind CSS v4** + **shadcn/ui** (Radix, `class-variance-authority`, `clsx`, `tailwind-merge`) — estilos y componentes
+- **React Router** — enrutamiento
+- **React Hook Form** + **Zod** — formularios y validación
+- **TanStack React Query** — estado de servidor y caché
+- **Zustand** — estado de UI
+- **Axios** — cliente HTTP
+- **nuqs** — estado de filtros sincronizado con la URL
+- **Sonner** — notificaciones (toasts)
+- **lucide-react** — iconos
+- **date-fns** — manejo de fechas
+- **i18next** / **react-i18next** — internacionalización (ES/EN)
+- **Socket.IO Client** — eventos en tiempo real
+- **Vitest** + **Testing Library** + **MSW** — testing
+
 Monorepo de una aplicación de **flujo de pedidos**: catálogo, clientes, órdenes, métodos de envío, autenticación y dashboard analítico.
 
 Consta de una SPA (`web`) y una API REST (`service`). Cada carpeta es un proyecto independiente (su propio `package.json`).
